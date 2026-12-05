@@ -1,0 +1,10 @@
+const V = "bn-6df9c7ba08";
+const CORE = ["./", "index.html", "manifest.webmanifest", "icono-192.png"];
+const IMGS = ["img/mapa-01.webp", "img/mapa-02.webp", "img/mapa-03.webp", "img/mapa-04.webp", "img/mapa-05.webp", "img/mapa-06.webp", "img/mapa-07.webp", "img/mapa-08.webp", "img/mapa-09.webp", "img/mapa-10.webp", "img/mapa-11.webp", "img/mapa-12.webp", "img/mapa-13.webp", "img/mapa-14.webp", "img/mapa-15.webp", "img/mapa-16.webp", "img/mapa-17.webp", "img/mapa-18.webp", "img/mapa-19.webp", "img/mapa-20.webp", "img/mapa-21.webp", "img/mapa-22.webp", "img/mapa-23.webp", "img/mapa-24.webp", "img/mapa-25.webp", "img/mapa-26.webp", "img/mapa-27.webp", "img/mapa-28.webp", "img/mapa-29.webp", "img/mapa-30.webp", "img/mapa-31.webp", "img/mapa-32.webp", "img/mapa-33.webp", "img/mapa-34.webp", "img/mapa-35.webp", "img/mapa-36.webp", "img/mapa-37.webp", "img/mapa-38.webp", "img/mapa-39.webp", "img/mapa-40.webp", "img/mapa-41.webp", "img/mapa-42.webp", "img/mapa-43.webp", "img/tienda-cardio.webp", "img/tienda-coleccion.webp", "img/tienda-endo.webp", "img/tienda-kit.webp", "img/tienda-orto.webp", "img/tienda-pack3.webp", "img/tienda-rescate.webp"];
+self.addEventListener("install", e => { e.waitUntil(caches.open(V).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
+self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim()).then(() => caches.open(V)).then(c => Promise.all(IMGS.map(u => c.add(u).catch(() => {}))))); });
+self.addEventListener("fetch", e => {
+  const r = e.request; if (r.method !== "GET" || new URL(r.url).origin !== location.origin) return;
+  if (r.mode === "navigate") { e.respondWith(fetch(r).then(res => { const cp = res.clone(); caches.open(V).then(c => c.put("index.html", cp)); return res; }).catch(() => caches.match("index.html"))); return; }
+  e.respondWith(caches.match(r).then(hit => hit || fetch(r).then(res => { if (res.ok) { const cp = res.clone(); caches.open(V).then(c => c.put(r, cp)); } return res; })));
+});

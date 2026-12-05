@@ -1,0 +1,1206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#3539AE">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icono-192.png">
+<link rel="apple-touch-icon" href="icono-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<html lang="en">
+<title>Neuro Bible App</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Sora:wght@500;600;700&display=swap">
+<style>
+/* Layout: app de una columna, barra arriba + pestañas abajo; letra grande para usar en la camilla. Paleta del atlas: índigo y violeta como los mapas. */
+:root{
+  --bg:#F2F3FA; --surface:#FFFFFF; --ink:#171A33; --muted:#535979; --line:#DCDFEE;
+  --accent:#3539AE; --accent-ink:#FFFFFF; --accent-soft:#E6E7FA; --violet:#6A44C4;
+  --ok:#17704A; --ok-soft:#E1F2E8; --warn:#8A5200; --warn-soft:#FFF0D6; --bad:#AF2A20; --bad-soft:#FCE5E2;
+  --f-body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-head:"Sora",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --fs:18px; --r:14px; --tabs-h:68px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0E1022; --surface:#181B33; --ink:#ECEEFA; --muted:#A4A9CA; --line:#2B2F52;
+  --accent:#9095FF; --accent-ink:#0E1022; --accent-soft:#23275A; --violet:#B59EFF;
+  --ok:#72D3A2; --ok-soft:#12301F; --warn:#F2B860; --warn-soft:#33260F; --bad:#FF8F85; --bad-soft:#3A1715; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E1022; --surface:#181B33; --ink:#ECEEFA; --muted:#A4A9CA; --line:#2B2F52;
+  --accent:#9095FF; --accent-ink:#0E1022; --accent-soft:#23275A; --violet:#B59EFF;
+  --ok:#72D3A2; --ok-soft:#12301F; --warn:#F2B860; --warn-soft:#33260F; --bad:#FF8F85; --bad-soft:#3A1715; color-scheme:dark}
+:root[data-size="xl"]{--fs:21px}
+html{font-size:var(--fs)}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:1rem;line-height:1.55;-webkit-text-size-adjust:100%}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--surface)}
+h1,h2,h3,h4{font-family:var(--f-head);line-height:1.25;text-wrap:balance;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:var(--accent)}
+:focus-visible{outline:3px solid var(--violet);outline-offset:2px;border-radius:6px}
+.wrap{max-width:720px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* ---- Entrada con código ---- */
+#gate{min-height:100vh;display:grid;place-items:center;padding-block:32px}
+.gate-card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:28px 22px;display:grid;gap:16px;max-width:440px;width:100%}
+.gate-card .brand{font-family:var(--f-head);font-weight:700;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--violet)}
+.gate-card h1{font-size:1.5rem}
+.gate-card p{margin:0;color:var(--muted)}
+label{font-weight:700}
+input[type=text],input[type=search]{width:100%;box-sizing:border-box;font:inherit;font-size:1.1rem;padding:14px 16px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+input:focus{border-color:var(--accent);outline:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:12px 20px;border-radius:12px;border:2px solid transparent;font-weight:700;font-size:1rem;text-decoration:none;text-align:center}
+.btn-main{background:var(--accent);color:var(--accent-ink)}
+.btn-soft{background:var(--accent-soft);color:var(--accent)}
+.btn-line{background:transparent;border-color:var(--line);color:var(--ink)}
+.btn-block{width:100%}
+.err{color:var(--bad);font-weight:700;margin:0}
+
+/* ---- Barra superior y pestañas ---- */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:8px;min-height:58px}
+.top h1{font-size:1.05rem;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.icon-btn{min-width:48px;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--bg);display:inline-grid;place-items:center;font-weight:700;font-family:var(--f-head)}
+.icon-btn svg{width:22px;height:22px}
+main{padding-block:20px calc(var(--tabs-h) + 32px + env(safe-area-inset-bottom,0px))}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+.tabs .row{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
+.tab{min-height:var(--tabs-h);border:0;background:none;display:grid;place-items:center;align-content:center;gap:2px;font-size:.74rem;font-weight:700;color:var(--muted);min-width:0;padding:0 2px}
+.tab svg{width:26px;height:26px}
+.tab[aria-current="page"]{color:var(--accent)}
+
+/* ---- Inicio ---- */
+.stack{display:grid;gap:16px}
+.eyebrow{font-family:var(--f-head);font-size:.72rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--violet);margin:0}
+.hello h2{font-size:1.6rem;margin-top:4px}
+.cards{display:grid;gap:12px}
+.card-go{display:grid;grid-template-columns:52px 1fr auto;gap:14px;align-items:center;text-align:left;width:100%;padding:16px;border-radius:var(--r);border:1px solid var(--line);background:var(--surface)}
+a.card-go{text-decoration:none;color:inherit}
+.card-go .ic{width:52px;height:52px;border-radius:12px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center}
+.card-go .ic svg{width:28px;height:28px}
+.card-go strong{display:block;font-family:var(--f-head);font-size:1.05rem}
+.card-go span{color:var(--muted);font-size:.9rem;display:block}
+.card-go .chev{color:var(--muted)}
+.card-go.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.card-go.primary .ic{background:rgba(255,255,255,.16);color:inherit}
+.card-go.primary span,.card-go.primary .chev{color:inherit;opacity:.85}
+.pearl{border-radius:var(--r);padding:16px 18px;background:var(--surface);border:1px dashed var(--violet)}
+.pearl p{margin:6px 0 0;font-size:1.05rem}
+.results{display:grid;gap:8px}
+.res{display:block;width:100%;text-align:left;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface)}
+.res small{display:block;color:var(--muted);font-size:.8rem}
+.chip{display:inline-block;font-size:.7rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:2px 8px;border-radius:99px;background:var(--accent-soft);color:var(--accent);margin-right:6px}
+.progress{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.progress i{display:block;height:100%;background:var(--ok);border-radius:99px}
+
+/* ---- Teoría ---- */
+.part-h{margin-top:8px}
+.mod-list{display:grid;gap:8px}
+.mod{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;width:100%;text-align:left;padding:14px;border-radius:12px;border:1px solid var(--line);background:var(--surface)}
+.mod .num{width:44px;height:44px;border-radius:10px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-family:var(--f-head);font-weight:700;font-variant-numeric:tabular-nums}
+.mod.done .num{background:var(--ok-soft);color:var(--ok)}
+.mod small{display:block;color:var(--muted);font-size:.82rem}
+.prose{display:grid;gap:12px;min-width:0}
+.prose p{margin:0}
+.prose h4{font-size:1.05rem;margin-top:10px;color:var(--accent)}
+.prose ul,.prose ol{margin:0;padding-left:1.3em;display:grid;gap:6px}
+.callout{border-radius:12px;padding:14px 16px;border-left:5px solid var(--accent);background:var(--accent-soft)}
+.callout.alerta{border-color:var(--warn);background:var(--warn-soft)}
+.callout.clave{border-color:var(--violet)}
+.callout b.lbl{display:block;font-family:var(--f-head);font-size:.75rem;letter-spacing:.07em;text-transform:uppercase;margin-bottom:4px}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.tbl table{border-collapse:collapse;width:100%;min-width:460px;font-size:.92rem}
+.tbl th,.tbl td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl th{background:var(--accent-soft);color:var(--accent);font-family:var(--f-head);font-size:.8rem}
+.tbl tr:last-child td{border-bottom:0}
+.sec-title{font-size:1.2rem;margin-top:12px}
+.mapcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:grid}
+.mapcard .imgbtn{border:0;padding:0;background:var(--bg);display:block;position:relative}
+.mapcard img{display:block;width:100%;height:auto;aspect-ratio:1122/1402;object-fit:cover}
+.zoomhint{position:absolute;right:10px;bottom:10px;background:var(--surface);color:var(--ink);border-radius:99px;padding:6px 12px;font-size:.8rem;font-weight:700;border:1px solid var(--line)}
+.mapcard .body{padding:14px 16px;display:grid;gap:10px}
+.mapcard h3{font-size:1.05rem}
+.kv b{color:var(--accent)}
+.err-box{background:var(--bad-soft);border-radius:10px;padding:10px 12px}
+.err-box b{color:var(--bad)}
+.row-btns{display:flex;gap:10px;flex-wrap:wrap}
+.row-btns .btn{flex:1 1 200px}
+
+/* ---- Mapas ---- */
+.filters{display:flex;gap:8px;flex-wrap:wrap}
+.fchip{min-height:44px;padding:8px 16px;border-radius:99px;border:1px solid var(--line);background:var(--surface);font-weight:700}
+.fchip[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.thumb{border:1px solid var(--line);background:var(--surface);border-radius:12px;overflow:hidden;padding:0;text-align:left;display:grid}
+.thumb img{width:100%;aspect-ratio:1/1;object-fit:cover;object-position:top;display:block;background:var(--bg)}
+.thumb span{padding:8px 10px;font-size:.85rem;font-weight:700;line-height:1.3}
+.bhead{display:grid;grid-template-columns:96px 1fr;gap:16px;align-items:center}
+.bcover{width:96px;aspect-ratio:3/4;border-radius:8px;background:linear-gradient(160deg,var(--accent),var(--violet));color:#fff;display:flex;align-items:flex-end;padding:10px;box-sizing:border-box;font-weight:700;font-size:.8rem;line-height:1.2;box-shadow:inset 6px 0 0 rgba(0,0,0,.18)}
+.bhead img{width:96px;border-radius:8px;box-shadow:0 8px 20px -10px rgba(0,0,0,.4)}
+.bhead h2{font-size:1.35rem;margin:2px 0 4px}
+.bhead .legal{margin:0}
+.bstats{display:flex;flex-wrap:wrap;gap:6px}
+.bstats span{background:var(--accent-soft);color:var(--accent);border-radius:99px;padding:4px 10px;font-size:.8rem}
+.lock-list{margin:0;padding-left:20px;color:var(--muted);display:grid;gap:4px}
+.lock-list li::marker{content:"🔒 "}
+.res strong{display:block}
+.res span{display:block;color:var(--muted);font-size:.82rem;margin-top:2px}
+.lead p{font-size:1.05rem}
+.prose h3.sec-title{margin-top:22px}
+.tree{border:2px solid var(--accent-soft);border-radius:var(--r);padding:14px;display:grid;gap:12px;background:var(--surface);margin:12px 0}
+.tree-pre{margin:0;padding-left:18px;color:var(--muted);font-size:.92rem}
+.tq .q{font-weight:700;margin:0 0 10px;display:flex;gap:10px;align-items:flex-start}
+.qn{flex:none;display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-size:.8rem}
+.tbtns{display:flex;gap:8px}
+.tbtns .btn{flex:1;min-height:46px}
+.tbtns .btn.on{background:var(--accent);color:var(--accent-ink)}
+.tbtns .btn:disabled:not(.on){opacity:.45}
+.ta{margin-top:10px;padding:10px 12px;border-left:4px solid var(--violet);background:var(--bg);border-radius:8px}
+.tree.all .tbtns{display:none}
+.tree.all .ta[data-k="si"]::before{content:"Yes → ";font-weight:700;color:var(--violet)}
+.tree.all .ta[data-k="no"]::before{content:"No → ";font-weight:700;color:var(--violet)}
+.tree.all [data-tree-all]{display:none}
+.linkbtn{background:none;border:0;color:var(--accent);font:inherit;font-size:.88rem;text-decoration:underline;padding:4px 0;justify-self:start;cursor:pointer}
+.thumb span em{display:block;font-style:normal;color:var(--violet);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase}
+
+/* ---- Examen guiado ---- */
+.steps{display:flex;gap:6px}
+.steps i{flex:1;height:6px;border-radius:99px;background:var(--line)}
+.steps i.on{background:var(--accent)}
+.q-h{font-size:1.35rem}
+.opts{display:grid;gap:10px}
+.opt{width:100%;text-align:left;padding:16px;border-radius:var(--r);border:2px solid var(--line);background:var(--surface);display:grid;gap:4px}
+.opt strong{font-family:var(--f-head);font-size:1.05rem}
+.opt span{color:var(--muted);font-size:.92rem}
+.opt:hover{border-color:var(--accent)}
+.tip{background:var(--accent-soft);border-radius:12px;padding:12px 14px;font-size:.95rem}
+.result-hero{border-radius:18px;padding:20px;background:var(--accent);color:var(--accent-ink);display:grid;gap:6px}
+.result-hero .big{font-family:var(--f-head);font-size:2.1rem;font-weight:700;line-height:1.1}
+.result-hero p{margin:0;opacity:.92}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:grid;gap:8px}
+.panel h3{font-size:1.02rem}
+.panel ul{margin:0;padding-left:1.2em;display:grid;gap:4px}
+.panel.urgent{border:2px solid var(--bad);background:var(--bad-soft)}
+.panel.urgent h3{color:var(--bad)}
+.panel.trauma{border:2px solid var(--warn);background:var(--warn-soft)}
+.links{display:flex;flex-wrap:wrap;gap:8px}
+.links button{min-height:44px;padding:8px 14px;border-radius:99px;border:1px solid var(--line);background:var(--bg);font-weight:700;font-size:.88rem}
+.legal{color:var(--muted);font-size:.85rem;margin:0}
+
+/* ---- Preguntas ---- */
+.quiz-card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px;display:grid;gap:14px}
+.qmeta{display:flex;justify-content:space-between;color:var(--muted);font-size:.88rem;font-weight:700;font-variant-numeric:tabular-nums}
+.ans{width:100%;text-align:left;padding:14px 16px;border-radius:12px;border:2px solid var(--line);background:var(--bg);display:grid;grid-template-columns:36px 1fr;gap:10px;align-items:center}
+.ans b{width:36px;height:36px;border-radius:99px;background:var(--surface);border:1px solid var(--line);display:grid;place-items:center;font-family:var(--f-head)}
+.ans.ok{border-color:var(--ok);background:var(--ok-soft)}
+.ans.ok b{background:var(--ok);color:var(--surface);border-color:var(--ok)}
+.ans.no{border-color:var(--bad);background:var(--bad-soft)}
+.ans[disabled]{cursor:default}
+.explain{border-radius:12px;padding:14px 16px;background:var(--accent-soft)}
+.explain p{margin:4px 0 0}
+.score{font-family:var(--f-head);font-size:3rem;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
+
+/* ---- Casos ---- */
+.caso{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:grid;gap:10px}
+.caso h3{font-size:1.05rem}
+.caso p{margin:0}
+.caso .reso{border-top:1px dashed var(--line);padding-top:10px}
+.caso .reso ul{margin:0;padding-left:1.2em;display:grid;gap:4px}
+
+/* ---- Contame lo que ves ---- */
+.checks{display:grid;gap:10px}
+.check{width:100%;text-align:left;padding:14px 16px;border-radius:var(--r);border:2px solid var(--line);background:var(--surface);display:grid;grid-template-columns:30px 1fr;gap:12px;align-items:center}
+.check i{width:30px;height:30px;border-radius:8px;border:2px solid var(--line);display:grid;place-items:center;font-style:normal;font-weight:700}
+.check[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.check[aria-pressed="true"] i{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.dx{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:grid;gap:10px}
+.dx .rank{font-family:var(--f-head);font-size:.75rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--violet)}
+.dx h3{font-size:1.15rem}
+.dx ul{margin:0;padding-left:1.2em;display:grid;gap:4px}
+.why{color:var(--ok);font-weight:700}
+.meter{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--violet)}
+
+/* ---- Sumar a tu consultorio ---- */
+.coupon{border:2px dashed var(--violet);border-radius:var(--r);padding:16px;display:grid;gap:10px;background:var(--surface)}
+.coupon .code{font-family:var(--f-head);font-weight:700;font-size:1.5rem;letter-spacing:.08em;color:var(--violet);user-select:all}
+.prod{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:grid;grid-template-columns:96px 1fr;gap:16px;align-items:start}
+.prod .cover{width:96px;aspect-ratio:3/4;border-radius:6px 10px 10px 6px;background:linear-gradient(160deg,var(--accent),var(--violet));color:#fff;padding:10px 8px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;font-family:var(--f-head);font-weight:700;font-size:.66rem;line-height:1.2;box-shadow:inset 6px 0 0 rgba(0,0,0,.18)}
+.prod .cover img{width:100%;height:100%;object-fit:cover;border-radius:4px}
+.prod .cover.has-img{padding:0;background:none;box-shadow:none}
+.prod h3{font-size:1.05rem}
+.prod p{margin:4px 0 0;color:var(--muted);font-size:.92rem}
+.prod .price{font-family:var(--f-head);font-weight:700;color:var(--ink);margin-top:8px}
+.prod .btn{margin-top:10px;min-height:48px}
+.btn[aria-disabled="true"]{opacity:.55;pointer-events:none}
+@media (max-width:380px){.prod{grid-template-columns:72px 1fr}.prod .cover{width:72px}}
+/* tienda v2: tarjeta vertical, tapa grande, precio protagonista, contador real */
+.deal{border-radius:18px;padding:16px;background:linear-gradient(135deg,var(--bad),#E0457B);color:#fff;display:grid;gap:8px;text-align:center}
+.deal b{font-family:var(--f-head);font-size:1.05rem}
+.deal .clock{display:flex;justify-content:center;gap:8px}
+.deal .clock span{background:rgba(255,255,255,.18);border-radius:10px;padding:6px 10px;min-width:54px;font-family:var(--f-head);font-weight:700;font-size:1.35rem;font-variant-numeric:tabular-nums;line-height:1.1}
+.deal .clock small{display:block;font-size:.65rem;font-weight:600;opacity:.85;letter-spacing:.05em;text-transform:uppercase}
+.deal p{margin:0;font-size:.85rem;opacity:.95}
+.offer{background:var(--surface);border:1px solid var(--line);border-radius:20px;overflow:hidden;display:grid}
+.offer.hot{border:2px solid var(--violet);box-shadow:0 14px 34px -16px rgba(106,68,196,.55)}
+.offer .pic{position:relative;background:var(--bg)}
+.offer .pic img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover}
+.offer .rib{position:absolute;top:12px;left:12px;background:var(--bad);color:#fff;font-family:var(--f-head);font-weight:700;font-size:1rem;padding:6px 12px;border-radius:99px}
+.offer .tag{position:absolute;top:12px;right:12px;background:var(--violet);color:#fff;font-weight:700;font-size:.75rem;letter-spacing:.05em;text-transform:uppercase;padding:6px 10px;border-radius:99px}
+.offer .in{padding:16px;display:grid;gap:8px}
+.offer h3{font-size:1.2rem}
+.offer .logro{margin:0;color:var(--muted);font-size:.95rem}
+.offer .pr{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.offer .now{font-family:var(--f-head);font-weight:700;font-size:1.9rem;color:var(--ink);font-variant-numeric:tabular-nums}
+.offer .was{color:var(--muted);text-decoration:line-through;font-size:1rem}
+.offer .save{color:var(--ok);font-weight:700;font-size:.9rem}
+.offer .btn{min-height:58px;font-size:1.05rem}
+.offer .fine{margin:0;font-size:.78rem;color:var(--muted);text-align:center}
+
+/* ---- Zoom ---- */
+#zoom{position:fixed;inset:0;z-index:50;background:rgba(8,9,20,.94);display:grid;grid-template-rows:auto 1fr}
+#zoom .zbar{display:flex;gap:8px;justify-content:space-between;align-items:center;padding:calc(10px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) 10px max(12px,env(safe-area-inset-left,0px));color:#fff}
+#zoom .zbar span{font-weight:700;font-size:.9rem;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#zoom .zbtn{min-width:52px;min-height:48px;border-radius:12px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff;font-weight:700;font-size:1.2rem}
+#zoom .zarea{overflow:auto;-webkit-overflow-scrolling:touch;padding-bottom:env(safe-area-inset-bottom,0px)}
+#zoom img{display:block;margin:0 auto;max-width:none}
+@media (prefers-reduced-motion:no-preference){.fade{animation:fade .25s ease-out}@keyframes fade{from{opacity:.4;transform:translateY(6px)}to{opacity:1;transform:none}}}
+</style>
+
+</head>
+<body>
+<div id="gate">
+  <form class="gate-card" id="gateForm" autocomplete="off">
+    <span class="brand">Neuro Bible · App</span>
+    <h1>The Veterinary Neurology Bible</h1>
+    <p>Enter the access code from your purchase email. You only need it once on each phone.</p>
+    <div style="display:grid;gap:8px">
+      <label for="code">Access code</label>
+      <input type="text" id="code" inputmode="text" autocapitalize="characters" spellcheck="false" placeholder="Your access code">
+    </div>
+    <p class="err" id="gateErr" hidden></p>
+    <button class="btn btn-main btn-block" type="submit">Log in</button>
+    <p class="legal">Reference material for veterinarians and advanced veterinary students. It complements clinical decision-making; it does not replace it.</p>
+  </form>
+</div>
+
+<div id="app" hidden>
+  <header class="top"><div class="wrap">
+    <button class="icon-btn" id="backBtn" aria-label="Back" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <h1 id="topTitle">Home</h1>
+    <button class="icon-btn" id="sizeBtn" aria-label="Change text size">A+</button>
+  </div></header>
+  <main><div class="wrap" id="view"></div></main>
+  <nav class="tabs" aria-label="Sections"><div class="row">
+    <button class="tab" data-go="inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>Home</button>
+    <button class="tab" data-go="paciente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6v4H9z"/><path d="M6 5H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-1"/><path d="M9 13l2 2 4-4"/></svg>Patient</button>
+    <button class="tab" data-go="estudiar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/><path d="M9 8h6"/></svg>Study</button>
+    <button class="tab" data-go="mapas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Maps</button>
+    <button class="tab" data-go="sumar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 7.5-2"/><path d="M12 14v3"/></svg>Add more</button>
+  </div></nav>
+</div>
+
+<div id="zoom" hidden role="dialog" aria-modal="true" aria-label="Enlarged map">
+  <div class="zbar">
+    <span id="zTitle"></span>
+    <div style="display:flex;gap:8px">
+      <button class="zbtn" id="zOut" aria-label="Zoom out">−</button>
+      <button class="zbtn" id="zIn" aria-label="Zoom in">+</button>
+      <button class="zbtn" id="zClose" aria-label="Close" style="font-size:1rem;padding-inline:14px">Close</button>
+    </div>
+  </div>
+  <div class="zarea" id="zArea"><img id="zImg" alt=""></div>
+</div>
+
+<script>
+(function(){
+"use strict";
+var D = {"parts": [{"n": 1, "title": "How it works", "modules": [{"n": 1, "title": "The spinal cord on one page", "html": "<p>You don't need to memorize all of neuroanatomy to neurolocalize. Three ideas are enough.</p><h4>Idea 1. The spinal cord is shorter than the spine.</h4><p>Picture a cable inside a tube. In a puppy they're almost the same length, but as the animal grows, the tube (the spine) stretches more than the cable (the spinal cord). The result: in the lumbar region, each spinal cord segment sits <strong>further forward (cranial)</strong> than the vertebra with the same name.</p><ul><li>In most dogs, spinal cord segments <strong>L4 to S3</strong> lie within vertebrae <strong>L3 to L5</strong>.</li><li>The spinal cord ends at around vertebra <strong>L6</strong> (sometimes L7, especially in small dogs). Caudal to that, only the nerve roots continue: the <strong>cauda equina</strong>.</li><li>In the <strong>cat</strong>, the spinal cord extends further: to <strong>L7 or the sacrum</strong>.</li><li>These are approximate: they vary with body size and between individuals.</li></ul><p>One more fact: there are 8 cervical spinal cord segments, even though there are 7 cervical vertebrae. Then come 13 thoracic, 7 lumbar, 3 sacral and the caudal segments.</p><div class=\"callout clave\"><b class=\"lbl\">In practice</b>a fracture of the <strong>L4 vertebra</strong> can damage <strong>segments L4–S3</strong>. You localize spinal cord <strong>segments</strong> first; then you work out which vertebra covers them.</div><h4>Idea 2. Two \"thicker\" areas supply the limbs.</h4><p>The spinal cord has two enlargements, the <strong>intumescences</strong>. The nerves to the limbs come from there:</p><ul><li><strong>C6–T2 (cervicothoracic intumescence):</strong> brachial plexus → thoracic limbs.</li><li><strong>L4–S3 (lumbosacral intumescence):</strong> femoral (L4–L6), sciatic (L6–S1) and pudendal (S1–S3) nerves → pelvic limbs, bladder and anus.</li></ul><p>These two areas divide the spinal cord into <strong>4 clinical regions</strong>: C1–C5, C6–T2, T3–L3 and L4–S3. All neurolocalization works with these 4 regions.</p><h4>Idea 3. Functions are always lost in the same order.</h4><p>When something compresses the spinal cord, the first axons to be damaged are the largest and most superficial; the last are the smallest and deepest. Proprioceptive axons are among the first; deep pain axons are the last.</p><p><strong>Order of loss:</strong> proprioception → voluntary movement → superficial pain perception → <strong>deep pain perception</strong>.</p><p>Recovery goes the other way: what was lost last comes back first.</p><div class=\"callout clave\"><b class=\"lbl\">In practice</b>if a patient has lost deep pain perception, it has already lost everything before it: the lesion is severe. That's why it's the finding that carries the most weight for prognosis.</div>", "maps": [{"n": 1, "title": "Spinal cord and vertebrae: they don't match", "mirar": "the rule that the lumbosacral segments sit within vertebrae L3–L5, and the end of the spinal cord at L6–L7 (dog). It's an approximate rule: it varies with body size.", "error": "ordering radiographs \"of L6–L7\" because the animal has L4–S3 signs. The lesion may be at vertebrae L3–L5.", "extra": ""}, {"n": 2, "title": "The intumescences and what they supply", "mirar": "C6–T2 → brachial plexus → thoracic limb. L4–S3 → femoral, sciatic and pudendal → pelvic limb, bladder, anus.", "error": "thinking a \"low\" cervical lesion (C6–T2) only affects the thoracic limbs. It also affects the pelvic limbs, with UMN signs.", "extra": ""}, {"n": 3, "title": "The order in which functions are lost", "mirar": "the staircase proprioception → motor → superficial → deep, and the recovery arrow going the opposite way.", "error": "giving a prognosis without having assessed deep pain perception.", "extra": ""}]}, {"n": 2, "title": "Upper motor neuron and lower motor neuron", "html": "<p>The whole limb exam comes down to one question: <strong>are the signs UMN or LMN?</strong> To answer it, think of two parts: a <strong>cable</strong> and a <strong>driver</strong>.</p><h4>The LMN is the cable that reaches the muscle.</h4><p>It starts in the spinal cord (or in the cranial nerve nuclei, in the head) and reaches the muscle through the root and the nerve. When we say \"LMN\" we mean that whole pathway: neuron, root, nerve, neuromuscular junction and muscle. It's the only route that makes the muscle contract, and it's also the final stretch of every reflex.</p><p><strong>If the cable is cut,</strong> nothing reaches the muscle:</p><ul><li><strong>flaccid</strong> paralysis (the limb is floppy);</li><li><strong>reduced or absent</strong> reflexes;</li><li><strong>reduced</strong> tone;</li><li><strong>rapid, marked</strong> atrophy (visible within 1 to 2 weeks).</li></ul><h4>The UMN is the driver: it steers and it brakes.</h4><p>It starts in the brain and runs down the spinal cord to the LMN. It does three things: it starts voluntary movement, it maintains the tone needed to stand, and it <strong>brakes the reflexes</strong> so they aren't exaggerated.</p><p><strong>If the UMN is damaged,</strong> the cable is still healthy but nobody is controlling it:</p><ul><li><strong>spastic</strong> paralysis (the limb is stiff);</li><li><strong>normal or increased</strong> reflexes (the brake is gone);</li><li><strong>normal or increased</strong> tone;</li><li><strong>mild, late</strong> atrophy, only from disuse.</li></ul><p>Sometimes you'll see a <strong>crossed extensor reflex</strong>: you stimulate one limb and the opposite limb extends. It's another UMN sign.</p><div class=\"callout clave\"><b class=\"lbl\">The golden rule</b>limbs whose segments are <strong>at</strong> the lesion show <strong>LMN</strong> signs (their cable has been cut). All limbs <strong>behind</strong> the lesion (caudal to it) show <strong>UMN</strong> signs (they've lost their driver).</div><p><strong>Example:</strong> a disc herniation at T13–L1 doesn't touch either intumescence. The thoracic limbs are normal, because the lesion is behind them. The pelvic limbs show UMN signs, because they've lost their driver. If the lesion were at L5, it would damage the lumbosacral intumescence, in other words the pelvic limbs' cable: the pelvic limbs would show LMN signs.</p>", "maps": [{"n": 4, "title": "UMN vs LMN", "mirar": "the 5-row table (motor function, tone, reflexes, atrophy, postural reactions).", "error": "treating \"paralysis\" as if it meant \"LMN\". Both types of lesion can cause paralysis; the difference is in the reflexes and the tone.", "extra": ""}, {"n": 5, "title": "The brake and the cable", "mirar": "the diagram brain → spinal cord → LMN → muscle, with the \"brake\" (UMN) and the \"cable\" (LMN), and what happens when each one is cut.", "error": "thinking increased reflexes mean the animal is \"better\". They mean loss of UMN control.", "extra": ""}, {"n": 6, "title": "Tone and atrophy: what it looks like in the patient", "mirar": "the flaccid limb with marked atrophy within 1 to 2 weeks (LMN) versus the stiff limb with mild disuse atrophy that develops slowly (UMN).", "error": "not palpating the muscle groups. Rapid atrophy of one muscle group points to the affected nerve or segment.", "extra": ""}]}, {"n": 3, "title": "Spinal reflexes", "html": "<p>A spinal reflex works <strong>on its own, without the brain</strong>. You tap the tendon (or pinch a toe), the signal enters the spinal cord through a sensory nerve and comes straight back to the muscle through the LMN. That circuit is the <strong>reflex arc</strong>.</p><p>From above, the UMN puts a <strong>brake</strong> on the arc so the response stays moderate.</p><p>That's why every reflex gives you two clues:</p><ol><li><strong>Absent or reduced:</strong> the circuit is damaged, in that segment or its nerves. The lesion is <strong>right there</strong> (LMN).</li><li><strong>Normal or increased:</strong> the circuit works. If that limb also has deficits, what's missing is the brake: the lesion is <strong>cranial</strong> to that segment (UMN).</li></ol><div class=\"callout alerta\"><b class=\"lbl\">The most important point in this module</b>the animal pulling its foot away when you pinch a toe is a <strong>reflex</strong>, and the reflex doesn't go through the brain. <strong>It doesn't prove the animal feels pain.</strong> To know whether it feels, there has to be a conscious response: it turns its head, vocalizes or tries to bite (Module 4).</div><p><strong>How to grade them:</strong> 0 absent · 1 reduced · 2 normal · 3 increased · 4 increased with clonus (the muscle keeps contracting in repeated jerks).</p><h4>Pelvic limb (L4–S3 intumescence)</h4><ul><li><strong>Patellar:</strong> tap the patellar ligament with the stifle slightly flexed. <strong>Femoral</strong> nerve, <strong>L4–L6</strong>. It's the most reliable reflex in the pelvic limb.</li><li><strong>Flexor (withdrawal):</strong> pinch a toe and the limb withdraws. <strong>Sciatic</strong> nerve, <strong>L6–S1</strong> (some sources extend it to S2); the femoral nerve helps flex the hip.</li><li><strong>Cranial tibial and gastrocnemius:</strong> peroneal and tibial nerves (L6–S1). They're less reliable: use them only as supporting evidence.</li><li><strong>Perineal:</strong> touch the perineum and the anus contracts and the tail clamps down. <strong>Pudendal</strong> nerve, <strong>S1–S3</strong>.</li></ul><h4>Thoracic limb (C6–T2 intumescence)</h4><ul><li><strong>Flexor (withdrawal):</strong> pinch a toe and the limb withdraws. It tests <strong>C6–T2</strong> (several brachial plexus nerves).</li><li><strong>Extensor carpi radialis:</strong> tap the extensor carpi radialis muscle and the carpus extends. <strong>Radial</strong> nerve, <strong>C7–T2</strong>.</li><li><strong>Biceps (C6–C8) and triceps (C7–T2):</strong> hard to elicit even in healthy animals. Their absence means nothing on its own.</li></ul><h4>Cutaneous trunci (panniculus) reflex</h4><p>Pinch the skin on either side of the spine, starting caudally (near the pelvis) and working forward. The normal response is a twitch of the skin over the trunk.</p><p>How it works: the pinch enters the spinal cord at that level and <strong>travels up the cord</strong> to C8–T1, where the nerve that contracts the skin leaves. If there's a lesion along the way, the signal can't get up.</p><ul><li><strong>With a T3–L3 lesion:</strong> there's no response caudally; as you move forward, it appears. The point where it appears is a little <strong>caudal</strong> to the lesion: as a rule of thumb, 1 to 2 vertebrae (in one clinical study, between 0 and 4, most often 2 or 3). It helps you place the lesion within a range of about 4 vertebrae.</li><li><strong>If it's absent along the whole trunk, on one or both sides:</strong> think of a C8–T1 or brachial plexus lesion (also look for Horner's syndrome).</li></ul><h4>The pitfalls that cause the most confusion</h4><ul><li><strong>An \"increased\" patellar that isn't UMN (pseudohyperreflexia):</strong> with a <strong>sciatic (L6–S1)</strong> lesion, the patellar reflex looks exaggerated. It isn't extra strength: the flexor muscles that normally dampen the kick no longer work. Increased patellar + reduced flexor in the same limb = <strong>L6–S1, not T3–L3</strong>.</li><li><strong>Geriatric dogs:</strong> they can lose the patellar reflex on both sides without having neurologic disease.</li><li><strong>Tense or frightened animal:</strong> it can suppress its own reflexes. Repeat the exam with the animal calm and in lateral recumbency.</li></ul>", "maps": [{"n": 7, "title": "The reflex arc", "mirar": "the circuit receptor → afferent → spinal cord → LMN → muscle, and the UMN arrow that brakes it.", "error": "reading the flexor reflex as proof that the animal can feel.", "extra": ""}, {"n": 8, "title": "Pelvic limb reflexes", "mirar": "each reflex with its nerve and its segment.", "error": "testing with the animal standing. Reflexes are tested in lateral recumbency, with the animal relaxed.", "extra": ""}, {"n": 9, "title": "Thoracic limb reflexes", "mirar": "the thoracic limb flexor as the main reflex and the extensor carpi radialis as support.", "error": "concluding LMN because the biceps or triceps reflex doesn't respond.", "extra": ""}, {"n": 10, "title": "Cutaneous trunci and perineal reflexes", "mirar": "the cutaneous trunci \"cut-off\" to place T3–L3 lesions (rule of thumb: 1 to 2 vertebrae; in practice it can be up to 4) and the perineal reflex for S1–S3.", "error": "forgetting the perineal reflex in a patient that isn't urinating or is incontinent.", "extra": ""}, {"n": 11, "title": "Interpreting reflexes (and the pitfalls)", "mirar": "the 0–4 scale and the 3 pitfalls: pseudohyperreflexia, geriatric dogs, tense animal.", "error": "neurolocalizing from a single reflex. You interpret the full pattern for each pair of limbs.", "extra": ""}]}, {"n": 4, "title": "Proprioception, postural reactions and pain perception", "html": "<h4>Postural reactions tell you WHETHER there's a neurologic problem, but not WHERE it is.</h4><p>For an animal to correct a foot placed wrong, the whole chain has to work: the foot senses its position, the nerve carries the message, the spinal cord sends it up, the brain processes it and the command comes back down to the muscle. If any link fails, the correction is slow or doesn't happen.</p><p>That's why they're the best test to answer <strong>\"Is it neuro or ortho?\"</strong> If the problem is purely ortho and you support the animal's weight, it corrects normally: without bearing weight, the joint pain doesn't stop it from correcting.</p><h4>The ones you'll use most in practice:</h4><ul><li><strong>Proprioceptive placing:</strong> supporting the animal's weight, knuckle the paw over onto the dorsal surface of the toes and see how long it takes to correct it. Normally it corrects immediately.</li><li><strong>Hopping:</strong> hold the animal up on a single limb and move it sideways; it should follow with little hops. It's the <strong>most sensitive</strong> test: it picks up mild deficits and differences between one side and the other.</li><li><strong>Wheelbarrowing, hemistanding and hemiwalking:</strong> useful to complete the exam in large or uncooperative animals.</li></ul><h4>Pain perception: does the pain reach the brain?</h4><ul><li><strong>Superficial:</strong> pinch the skin with a hemostat. If the animal responds consciously, deep pain perception is also present and you don't need to test it.</li><li><strong>Deep:</strong> squeeze <strong>across the phalanx</strong> of a toe <strong>with a hemostat</strong>, using firm, increasing pressure. The response that counts is <strong>conscious</strong>: it turns its head, vocalizes, tries to bite or changes its expression. <strong>If it only pulls the foot away, that's the flexor reflex, not pain.</strong></li></ul><p><strong>Spinal cord injury grades</strong> (used mainly in thoracolumbar disc herniation)</p><p>They follow the order of loss you saw in Module 1:</p><ol><li>Pain only.</li><li>Walking, but with weakness and ataxia (ambulatory paresis).</li><li>Not walking, but moving the limbs (non-ambulatory paresis).</li><li>Not moving the limbs, but <strong>feels</strong> deep pain (plegia with deep pain perception).</li><li>Not moving the limbs and <strong>doesn't feel</strong> deep pain (plegia without deep pain perception).</li></ol><p>Modified Frankel scale (MFS) equivalents (the MFS runs in reverse, 0 to 5): grade 1 = MFS 5 · grade 2 = MFS 4 · grade 3 = MFS 3 · grade 4 = MFS 2 or 1 · grade 5 = MFS 0.</p><p>Prognosis drops sharply at grade 5. In thoracolumbar disc herniation, most dogs with deep pain perception walk again; without it, around half (50–60%, depending on the series) walk again with surgery, and the sooner the surgery, the better.</p>", "maps": [{"n": 12, "title": "Postural reactions", "mirar": "proprioceptive placing and hopping, how to do them and what's normal.", "error": "testing proprioception without supporting the animal's weight. An animal with pain or weakness from an ortho problem \"fails\" because of that.", "extra": ""}, {"n": 13, "title": "Deep pain perception: the finding that changes everything", "mirar": "superficial first, then deep pain at the phalanx, and watch the head, not the foot.", "error": "mistaking the flexor reflex for deep pain perception.", "extra": ""}, {"n": 14, "title": "Spinal cord injury grades", "mirar": "the 5 grades and the management and prognosis that go with each.", "error": "not reassessing. A grade 3 can become a grade 5 within hours: reassess at every recheck.", "extra": ""}]}, {"n": 5, "title": "The neurogenic bladder", "html": "<p>Urination needs two things: the bladder has to contract and the sphincter has to open. The nerves that control this come from segments <strong>S1–S3</strong> (pelvic and pudendal nerves), and the UMN coordinates them from above. That's why any spinal cord lesion can cause urination problems, and the patient's bladder needs to be checked <strong>every day</strong>.</p><p>The logic is the same as for the limbs:</p><p><strong>UMN bladder: the sphincter stays \"clamped shut\".</strong> (lesion cranial to S1: cervical, T3–L3 or L4–L7)</p><p>The brake from above is lost and the sphincter stays contracted.</p><ul><li>Bladder <strong>full and firm</strong>; very hard to express manually.</li><li>It may dribble from overflow, even though it's full.</li><li>Perineal reflex and anal tone <strong>normal</strong>.</li></ul><p><strong>LMN bladder: everything goes \"slack\".</strong> (lesion at S1–S3, the cauda equina, or the pelvic and pudendal nerves)</p><p>The cables have been cut: neither the bladder nor the sphincter has any strength.</p><ul><li>Bladder <strong>full and soft</strong>; easy to express manually.</li><li>Constant urine dribbling.</li><li>Perineal reflex <strong>reduced or absent</strong>, flaccid anal sphincter.</li></ul><h4>General management</h4><ul><li>Empty the bladder <strong>at least 3 to 4 times a day</strong> (usually every 6 to 8 hours): by manual expression in the LMN bladder, and with a urinary catheter when it can't be emptied that way. Monitor urine output whenever possible.</li><li>In the UMN bladder, don't force manual expression (the sphincter is clamped shut): a urinary catheter is the better option.</li><li>Manual expression almost never empties the bladder completely (in one study in paraplegic dogs, it emptied about half on average): check residual urine with a catheter or ultrasound.</li><li>Watch for urinary tract infection (it's common) and keep an eye on the perineal skin.</li><li>There are drugs that relax the sphincter or help the bladder contract; they're used case by case, at the attending veterinarian's discretion.</li></ul>", "maps": [{"n": 15, "title": "UMN bladder vs LMN bladder", "mirar": "the comparison table (bladder, manual expression, dribbling, perineal reflex, anal tone) and the management of each.", "error": "discharging the patient without checking that it can empty its bladder. Urine retention damages the detrusor within a few days.", "extra": ""}]}]}, {"n": 2, "title": "The exam and neurolocalization", "modules": [{"n": 6, "title": "The neurologic exam in 4 steps", "html": "<p>The neurologic exam isn't a list of separate tests: it's a sequence you always follow <strong>in the same order</strong>, so you don't skip anything and you don't cause pain too early. We sum it up in four steps.</p><h4>1. Look (hands off the patient)</h4><ul><li><strong>History:</strong> How long has it been going on (acute or chronic)? How has it changed (progressive, static or improving)? Any trauma? Any pain? Is it urinating and defecating?</li><li><strong>Mentation:</strong> alert, depressed, stuporous (responds only to painful stimuli) or comatose (no response). Altered mentation points to the <strong>brain</strong>, not the spinal cord.</li><li><strong>Posture:</strong> head tilt, rigid thoracic limbs (Schiff-Sherrington), kyphosis from pain, wide-based stance.</li><li><strong>Gait:</strong> is it walking? Is there ataxia? Paresis or plegia? Lameness? Watch all four limbs and the nails: wear on the dorsal surface of the nails means it's scuffing its toes.</li></ul><h4>2. Hands on (from least uncomfortable to most painful)</h4><ul><li>Postural reactions (while supporting the patient's weight).</li><li>Spinal reflexes and tone, in lateral recumbency.</li><li>Cutaneous trunci and perineal reflexes.</li><li>Cranial nerves, if you suspect a brain lesion.</li><li>Superficial pain perception and, if needed, deep pain perception.</li><li><strong>Spinal palpation last</strong>, from caudal to cranial, looking for pain (hyperesthesia). If you do it first, the animal tenses up and the rest of the exam loses value.</li></ul><div class=\"callout alerta\"><b class=\"lbl\">Trauma patient</b>if you suspect a fracture or luxation, <strong>don't make it walk and don't flex its neck or spine</strong>. Assess reflexes and pain perception with the animal immobilized in recumbency, moving only the limbs.</div><h4>3. Localize</h4><p>Decide UMN or LMN for each pair of limbs and cross-check against the regions table (Module 7). If mentation or the cranial nerves are abnormal, the lesion is in the brain.</p><h4>4. Decide</h4><p>With the localization, the presentation (acute or chronic, painful or non-painful) and deep pain perception, you decide: which imaging to order, which treatment to start, whether to refer and what to explain to the owner.</p>", "maps": [{"n": 16, "title": "The exam in 4 steps", "mirar": "the order Look → Hands on → Localize → Decide and what each step includes.", "error": "palpating the spine at the start. The pain makes the animal tense up and alters the reflexes.", "extra": ""}, {"n": 17, "title": "Gait: ataxia, paresis and plegia", "mirar": "the three types of ataxia and the weakness scale: ambulatory paresis → non-ambulatory → plegia.", "error": "calling any abnormal gait \"ataxia\". Ataxia is a lack of coordination; paresis is a lack of strength. They can occur together.", "extra": ""}, {"n": 18, "title": "Quick cranial nerve exam", "mirar": "the tests you can do in 2 minutes and which nerves each one tests.", "error": "reading an absent menace response as blindness without checking the facial nerve (VII): if it can't blink, it won't respond even if it can see.", "extra": ""}]}, {"n": 7, "title": "Neurolocalization", "html": "<p>Once the exam is done, neurolocalization is almost automatic. You only have to answer two questions: <strong>what are the thoracic limbs doing? What are the pelvic limbs doing?</strong> (normal, UMN signs or LMN signs). Then find the row in the table that matches what you found: that's the region.</p><div class=\"tbl\"><table><thead><tr><th>Region</th><th>Thoracic limbs</th><th>Pelvic limbs</th></tr></thead><tbody><tr><td>Brain</td><td>UMN + altered mentation or cranial nerve deficits</td><td>UMN</td></tr><tr><td>C1–C5</td><td>UMN</td><td>UMN</td></tr><tr><td>C6–T2</td><td>LMN</td><td>UMN</td></tr><tr><td>T3–L3</td><td>Normal</td><td>UMN</td></tr><tr><td>L4–S3</td><td>Normal</td><td>LMN</td></tr><tr><td>Neuromuscular (diffuse)</td><td>LMN</td><td>LMN</td></tr></tbody></table></div><h4>Three situations that cause confusion:</h4><ul><li><strong>Neuro or ortho?</strong> An ortho problem causes lameness and pain when you manipulate joints or bones, with <strong>normal postural reactions and reflexes</strong>. A neurologic problem causes proprioceptive deficits, ataxia or reflex changes. Careful: a compressed nerve root (for example, a disc herniation compressing the C6 or L7 root) causes <strong>lameness with pain</strong> that looks like an ortho problem: this is called \"root signature\".</li><li><strong>Schiff-Sherrington:</strong> the animal has <strong>rigid thoracic limbs, extended forward</strong>, and paralysis of the pelvic limbs. It looks like a cervical lesion, but it isn't: if you examine the thoracic limbs, <strong>proprioception, reflexes and voluntary movement are normal</strong>. Why does it happen? Under normal conditions, some neurons in the lumbar region inhibit the extensor muscles of the thoracic limbs. An <strong>acute, severe</strong> lesion of the thoracic or cranial lumbar spinal cord cuts off that brake, and the thoracic limbs go rigid. It indicates a severe lesion, but <strong>on its own it doesn't determine the prognosis</strong>: the finding that matters most is still deep pain perception.</li><li><strong>The cat:</strong> the patterns are the same as in the dog. The difference is that a cat that can't use its hind legs may have <strong>aortic thromboembolism</strong>, which isn't a spinal cord problem (covered in Map 41).</li></ul>", "maps": [{"n": 19, "title": "Neurolocalization in the dog", "mirar": "the regions table and the 4-step sequence to get to the segment.", "error": "examining only the limbs the owner says \"aren't working\". Always assess all four.", "extra": ""}, {"n": 20, "title": "Neurolocalization in the cat", "mirar": "the pelvic limb reflexes that separate a lesion cranial to L4 (normal or increased) from an L4–S3 lesion (reduced or absent).", "error": "not palpating the femoral pulse or checking limb temperature in a paraplegic cat.", "extra": ""}, {"n": 21, "title": "Decision tree: where's the lesion?", "mirar": "the sequence of yes/no questions that leads to the region.", "error": "skipping the mentation and cranial nerve question, and localizing to the spinal cord a lesion that's in the brain.", "extra": ""}, {"n": 22, "title": "Neuro or ortho?", "mirar": "the table of differences and \"root signature\".", "error": "mistaking bilateral cranial cruciate ligament rupture for paraparesis. If postural reactions are normal when you support the patient's weight, it's ortho.", "extra": ""}, {"n": 23, "title": "Schiff-Sherrington", "mirar": "the posture and why it isn't a cervical lesion.", "error": "giving a poor prognosis based on the posture alone, without assessing deep pain perception.", "extra": ""}]}, {"n": 8, "title": "Which imaging and tests to order, and when", "html": "<p><strong>Neurolocalize first, then image that region.</strong> Imaging ordered without a localization is expensive and confusing.</p><ul><li><strong>Plain radiographs:</strong> two views (lateral and ventrodorsal) of the region, including the vertebrae cranial and caudal to it. Useful for seeing <strong>fractures, luxations, discospondylitis, bone lysis and malformations</strong>. A narrowed intervertebral disc space <strong>suggests</strong> a disc herniation, but <strong>radiographs don't confirm it</strong>: they can't show the spinal cord or the herniated disc.</li><li><strong>Myelography:</strong> contrast in the subarachnoid space; it outlines compressions. It's rarely used now where CT or MRI is available, and it carries risks (for example, seizures).</li><li><strong>Computed tomography (CT):</strong> very good for bone (fractures) and for mineralized disc herniations, which are common in chondrodystrophic breeds. It's fast.</li><li><strong>Magnetic resonance imaging (MRI):</strong> the imaging of choice for the <strong>spinal cord and the disc</strong>. It's the one that shows fibrocartilaginous embolism, inflammation and neoplasia.</li><li><strong>Cerebrospinal fluid (CSF):</strong> when you suspect inflammatory or infectious disease (myelitis, meningitis). It's collected after imaging.</li><li><strong>Lab work:</strong> CBC and chemistry panel (general health and pre-op screening), CK (muscle disease), acetylcholine receptor antibodies (myasthenia gravis), urine culture and <em>Brucella canis</em> serology (discospondylitis).</li></ul><h4>When to refer:</h4><ul><li>Non-ambulatory paresis or plegia (grades 3 to 5).</li><li><strong>Absent deep pain perception: it's urgent.</strong></li><li>Deterioration during medical management.</li><li>Suspected unstable fracture or luxation.</li><li>Neck pain with neurologic deficits.</li><li>Recurrence, or no response to medical management.</li><li>When the diagnosis needs CT or MRI and you don't have access to them.</li></ul>", "maps": [{"n": 24, "title": "Spinal radiographs", "mirar": "how to request them, the 6-step read and what radiographs can't tell you.", "error": "treating a disc herniation as confirmed on radiographs.", "extra": ""}, {"n": 25, "title": "Which test for what", "mirar": "the table test → what it's for → limitation.", "error": "ordering CSF before imaging, or ordering radiographs \"of the whole spine\".", "extra": ""}, {"n": 26, "title": "When to refer", "mirar": "the 7 red flags for referral and which one is urgent.", "error": "waiting to see if medical management works in a patient that has already stopped walking.", "extra": ""}]}, {"n": 9, "title": "Initial treatment", "html": "<p>Initial treatment depends on <strong>how well the patient is walking</strong> and <strong>whether it has deep pain perception</strong>.</p><p><strong>Patient with pain only or ambulatory paresis (grades 1 and 2):</strong> medical management.</p><ul><li><strong>Strict rest for at least 4 weeks</strong> (ACVIM consensus recommendation): crate or small space with no furniture, short leash walks only to urinate and defecate; no jumping, no stairs and no off-leash walks.</li><li><strong>Multimodal analgesia:</strong> a non-steroidal anti-inflammatory drug (NSAID) for at least 5 to 7 days if there's no contraindication, gabapentinoids (gabapentin or pregabalin) for neuropathic pain and, if needed, muscle relaxants. If the pain is severe enough to need opioids, the consensus recommends <strong>hospitalizing</strong> the patient until it's under control.</li><li><strong>Repeat the neuro exam</strong> at every recheck. If the patient gets worse, change the plan.</li></ul><h4>Reference doses in the dog</h4><div class=\"callout alerta\"><b class=\"lbl\">Doses are for guidance only.</b>They vary with each case: weight, age, kidney and liver function, other conditions the patient has and drugs it's already on. Always adjust them to the individual patient and check an up-to-date formulary. <strong>In the cat, several of these doses are different.</strong></div><div class=\"tbl\"><table><thead><tr><th>Drug</th><th>Guide dose (dog)</th><th>Note</th></tr></thead><tbody><tr><td>Meloxicam (NSAID)</td><td>0.2 mg/kg PO, SC or IV on day 1, then 0.1 mg/kg PO q24h</td><td>Never with corticosteroids or another NSAID. Not for repeated use in cats (FDA boxed warning: acute kidney failure and death)</td></tr><tr><td>Gabapentin</td><td>10–15 mg/kg PO q8h</td><td>Neuropathic pain; may cause sedation</td></tr><tr><td>Methadone (opioid)</td><td>0.1–0.25 mg/kg IM or IV q4–6h</td><td>Severe pain: hospitalized patient</td></tr><tr><td>Buprenorphine (opioid)</td><td>0.01–0.03 mg/kg IV or IM q6–8h</td><td>Moderate pain</td></tr></tbody></table></div><p><strong>Corticosteroids: not routinely.</strong> The ACVIM consensus doesn't recommend corticosteroids in the acute phase of thoracolumbar disc herniation: they haven't been shown to improve outcome and they increase gastrointestinal adverse effects (ulcers, bleeding, colonic perforation). <strong>Never combine a corticosteroid with an NSAID</strong>, or two NSAIDs with each other.</p><p><strong>Non-ambulatory or plegic patient (grades 3 to 5):</strong> stabilize, control pain, manage the bladder and <strong>refer</strong> for imaging and possible surgery. Without deep pain perception, referral is urgent.</p><p><strong>Trauma patient:</strong> the patient first (airway, breathing, circulation, shock), the spine second. Immobilize it on a rigid surface and control pain before any imaging.</p><p><strong>Care of the patient that can't walk</strong> (in every case):</p><ul><li>Empty the bladder several times a day (Module 5).</li><li>Padded, dry bedding; turn the patient every 2 to 4 hours to prevent pressure sores.</li><li>Keep the perineal area clean to prevent urine and fecal scald.</li><li>Passive range-of-motion (PROM) exercises once pain is controlled, at the attending veterinarian's discretion.</li><li>Check deep pain perception every day.</li></ul>", "maps": [{"n": 27, "title": "Initial treatment decision tree", "mirar": "the tree based on gait and deep pain perception, and the \"corticosteroids: not routinely\" box.", "error": "prescribing a corticosteroid and an NSAID together.", "extra": ""}, {"n": 28, "title": "Care of the patient that can't walk", "mirar": "the 5 daily routines: bladder, turning, skin, range of motion and neuro checks.", "error": "sending the patient home without teaching the owner how to express the bladder.", "extra": ""}]}]}, {"n": 3, "title": "How to recognize each condition", "modules": [{"n": 10, "title": "Spinal trauma and spinal pain", "html": "<p>In the trauma patient, order matters more than ever: <strong>save the patient first, then assess the spine</strong>. Up to 83% of animals with vertebral trauma have concurrent injuries (chest, abdomen, other fractures).</p><h4>Hit-by-car patient: initial approach</h4><ol><li><strong>Stabilize:</strong> airway, breathing, circulation, shock and bleeding. Oxygen and fluid therapy as needed.</li><li><strong>Immobilize:</strong> on a rigid surface (board or stretcher), strapped down with tape. Don't let the spine bend when you lift it, don't make it walk and don't flex the neck or spine.</li><li><strong>Analgesia:</strong> an opioid controls the pain and makes the exam easier.</li><li><strong>Neuro exam without moving the spine:</strong> mentation, posture (Schiff-Sherrington?), reflexes in all four limbs, cutaneous trunci, perineal and <strong>deep pain perception</strong>. No postural reactions or gait assessment until you've ruled out instability.</li><li><strong>Imaging:</strong> radiographs of the whole suspect area, without rotating the patient (horizontal beam for the lateral view if needed). Radiographs don't show every fracture (they pick up about 75% of those seen on CT): if there are deficits and the radiographs are normal, order <strong>CT</strong>.</li></ol><h4>Stable or unstable? The three-compartment model</h4><p>Think of the vertebra as a building with three floors, from top to bottom. If only one floor breaks, the other two hold it up. If two or more break, the spine can move and keep injuring the spinal cord.</p><ul><li><strong>Dorsal:</strong> laminae, pedicles, articular and spinous processes, and their ligaments.</li><li><strong>Middle:</strong> dorsal longitudinal ligament, dorsal annulus fibrosus and the dorsal part of the vertebral body.</li><li><strong>Ventral:</strong> the rest of the vertebral body, the disc and the ventral longitudinal ligament.</li></ul><div class=\"callout clave\"><b class=\"lbl\">If two or more compartments are damaged, the injury is unstable</b>and almost always surgical. Until you know, treat it as unstable.</div><h4>Fracture, fissure and luxation</h4><ul><li><strong>Fracture:</strong> a break in the continuity of the bone, with or without displacement.</li><li><strong>Fissure:</strong> an incomplete fracture, with no displacement. It may not show on radiographs; CT detects it better.</li><li><strong>Luxation or subluxation:</strong> loss of alignment between two vertebrae, with or without an associated fracture.</li></ul><p>What decides the plan isn't the name but <strong>stability and neurologic status</strong>. A stable fissure with pain and no deficits can be managed with rest, analgesia and sometimes a supportive bandage. An unstable injury, one with deficits or one with neurologic deterioration goes to surgery.</p><p><strong>Prognosis:</strong> deep pain perception is what matters. In fractures and luxations, loss of deep pain perception carries a much worse prognosis than in disc herniation.</p><h4>Spinal pain without deficits</h4><p>The animal walks well, but has a hunched back (kyphosis), doesn't want to jump or climb stairs, trembles or yelps when picked up. With neck pain, it holds its head low and moves its eyes instead of its neck.</p><ul><li><strong>Find the pain:</strong> gentle palpation of the spinous processes from caudal to cranial; pressure over the lumbosacral area; careful neck manipulation (only if there's no trauma).</li><li><strong>Rule out the look-alikes:</strong> abdominal pain (abdominal palpation), hip or stifle disease and polyarthritis.</li><li><strong>The most common causes:</strong> disc herniation (grade 1), discospondylitis, lumbosacral stenosis, steroid-responsive meningitis-arteritis in young dogs with fever and neck pain, and neoplasia in older animals.</li><li><strong>Watch out:</strong> pain that doesn't respond to analgesia, fever or weight loss mean it's time to order imaging and lab work.</li></ul>", "maps": [{"n": 29, "title": "The hit-by-car patient: initial approach", "mirar": "the 5 steps in order and what not to do.", "error": "making it walk \"to see how it walks\".", "extra": ""}, {"n": 30, "title": "Fracture, fissure and luxation: stable or unstable?", "mirar": "the three compartments and the \"two or more = unstable\" rule.", "error": "ruling out a fracture because the radiographs are normal in a patient with deficits.", "extra": ""}, {"n": 31, "title": "Spinal pain without deficits", "mirar": "how to find the pain and the causes by age.", "error": "mistaking abdominal pain for spinal pain.", "extra": ""}]}, {"n": 11, "title": "Condition by condition", "html": "<p>Every map answers the same questions: <strong>who gets it, how it presents, how you recognize it, what you order and what you do.</strong> Four findings are the key to suspecting the cause: <strong>age and breed, onset (acute or chronic), whether there's pain and whether it's symmetric.</strong></p><h4>Thoracolumbar disc herniation (IVDD, Hansen type I)</h4><ul><li><strong>Who:</strong> chondrodystrophic breeds (Dachshund, French Bulldog, Beagle, Pekingese, Poodle), 3 to 7 years old.</li><li><strong>How:</strong> acute onset, <strong>painful</strong>, usually symmetric. Most common between T11 and L2.</li><li><strong>What you see:</strong> anything from pain only to paraplegia; UMN pelvic limbs if the lesion is at T3–L3.</li><li><strong>What you order:</strong> MRI or CT. Radiographs only rule out other causes.</li><li><strong>What you do:</strong> grades 1–2, medical management; grades 3–5, surgery. Without deep pain perception, it's an emergency.</li><li><strong>Type II (protrusion):</strong> chronic and progressive, in large, older dogs; it can be mistaken for degenerative myelopathy.</li></ul><h4>Cervical disc herniation</h4><ul><li><strong>Who:</strong> the same breeds, and large dogs too.</li><li><strong>How:</strong> <strong>pain is the main sign</strong>, often with no deficits or only a few. Head held low, yelping when moved, \"root signature\" (lameness in one thoracic limb).</li><li><strong>What you do:</strong> analgesia and rest if there's only pain; if the pain doesn't resolve, recurs or there are deficits, surgery (ventral decompression, \"ventral slot\").</li></ul><h4>Fibrocartilaginous embolism (FCE)</h4><ul><li><strong>Who:</strong> adult medium and large breed dogs (also Miniature Schnauzers), often during exercise.</li><li><strong>How:</strong> <strong>peracute</strong>, it may yelp at onset, but <strong>the pain goes away quickly</strong>. Signs stabilize within 24 hours and <strong>don't progress</strong>. Usually <strong>asymmetric</strong> (one side much worse than the other).</li><li><strong>What you order:</strong> MRI (it's the one that shows it; it rules out disc herniation).</li><li><strong>What you do:</strong> there's no specific treatment: supportive care and <strong>physical rehabilitation</strong>. Most (around 80%) make a functional recovery; improvement usually starts within 1 to 2 weeks. Without deep pain perception, the prognosis is worse.</li></ul><h4>Discospondylitis</h4><ul><li><strong>Who:</strong> large, male, middle-aged dogs.</li><li><strong>How:</strong> spinal pain, sometimes fever, weight loss and lethargy; deficits come later.</li><li><strong>What you see on radiographs:</strong> lysis of the endplates of the two vertebrae on either side of a disc, with sclerosis and new bone (it can take 2 to 4 weeks to show).</li><li><strong>What you order:</strong> blood culture, urine culture and <em>Brucella canis</em> serology (it's zoonotic).</li><li><strong>What you do:</strong> a long course of antibiotics based on culture (usually several weeks to months) and analgesia. The most common organism is <em>Staphylococcus pseudintermedius</em>.</li></ul><h4>Degenerative myelopathy</h4><ul><li><strong>Who:</strong> dogs over 8 years old: German Shepherd, Boxer, Corgi, Bernese Mountain Dog, among others.</li><li><strong>How:</strong> <strong>chronic, progressive and non-painful.</strong> It starts with proprioceptive ataxia in the pelvic limbs, sometimes asymmetric. In large dogs it usually reaches paraplegia in 6 to 12 months, and then the thoracic limbs are affected too.</li><li><strong>What you see:</strong> UMN pelvic limbs (T3–L3 lesion); in advanced stages, the reflexes decrease.</li><li><strong>How it's diagnosed:</strong> by <strong>exclusion</strong> (MRI normal or showing no compression that explains the signs) + <strong>SOD1</strong> genetic test. A positive test doesn't confirm it: only necropsy confirms it.</li><li><strong>What you do:</strong> no treatment stops it; physical rehabilitation and controlled exercise preserve quality of life for longer.</li></ul><h4>Cervical spondylomyelopathy (wobbler syndrome)</h4><ul><li><strong>Who:</strong> Doberman (disc-associated form, adults) and Great Dane (osseous form, young dogs).</li><li><strong>How:</strong> chronic and progressive. \"Two-engine\" gait: ataxic pelvic limbs with long strides and thoracic limbs with short strides. Neck pain is uncommon or mild.</li><li><strong>What you order:</strong> MRI (it lets you see the compression in dynamic positions).</li><li><strong>What you do:</strong> medical (rest, a harness instead of a neck collar, analgesia) or surgical, depending on the case.</li></ul><h4>Degenerative lumbosacral stenosis (cauda equina)</h4><ul><li><strong>Who:</strong> large, working dogs; German Shepherd.</li><li><strong>How:</strong> lumbosacral pain, difficulty getting up or jumping, low tail carriage, licking the feet, lameness in one pelvic limb. There may be incontinence.</li><li><strong>What you see:</strong> pain on pressure over the lumbosacral area and on extending the hip with the tail raised. LMN reflexes in everything supplied by L7–S3: reduced flexor, reduced perineal, flaccid tail. The patellar reflex is normal (or looks increased: pseudohyperreflexia).</li><li><strong>What you order:</strong> MRI or CT.</li><li><strong>What you do:</strong> rest, NSAIDs and weight control; if pain persists or there are deficits, surgery.</li></ul><h4>Polyradiculoneuritis (and other acute flaccid paralyses)</h4><ul><li><strong>How:</strong> <strong>flaccid</strong> weakness that starts in the pelvic limbs and ascends to all four limbs over days; <strong>absent reflexes</strong>, reduced tone, weak bark. Pain perception is preserved and the animal is alert.</li><li><strong>History:</strong> sometimes contact with raccoons (in North America), vaccination or a previous infection; often no cause is found.</li><li><strong>Differentials for acute flaccid paralysis:</strong> botulism (with cranial nerve involvement), acute myasthenia gravis and tick paralysis.</li><li><strong>What you do:</strong> intensive supportive care and close monitoring of breathing (it may need ventilation). Most recover over weeks to months.</li></ul><h4>Myasthenia gravis</h4><ul><li><strong>How:</strong> weakness that <strong>comes on with exercise and improves with rest</strong>. In the focal form, there's no limb weakness: regurgitation from <strong>megaesophagus</strong> and/or facial, pharyngeal or laryngeal weakness. Normal reflexes at rest.</li><li><strong>What you order:</strong> acetylcholine receptor antibodies (the test of choice) and chest radiographs (megaesophagus, thymoma).</li><li><strong>What you do:</strong> acetylcholinesterase inhibitors (pyridostigmine) and megaesophagus management (feeding in an upright position). The biggest risk is <strong>aspiration pneumonia</strong>.</li></ul><h4>The cat that can't walk on its hind legs: neurologic or aortic thromboembolism?</h4><p>Aortic thromboembolism (ATE) is an emergency that gets mistaken for a spinal cord lesion.</p><ul><li><strong>How:</strong> <strong>acute</strong> paralysis of the pelvic limbs, with <strong>severe pain</strong> and vocalization.</li><li><strong>The 5 Ps:</strong> <em>pain</em>, <em>paralysis</em>, <em>pulselessness</em> (no femoral pulse), <em>pallor</em> (pale or cyanotic paw pads, nails that don't bleed when clipped) and <em>poikilothermia</em> (cold limbs).</li><li><strong>Why:</strong> there's almost always <strong>underlying heart disease</strong> (hypertrophic cardiomyopathy).</li><li><strong>What you do:</strong> strong analgesia, oxygen, cardiac assessment and antithrombotic treatment. <strong>It isn't a spinal case:</strong> always palpate the femoral pulse in a cat that can't walk.</li></ul><h4>Guide doses (dog)</h4><div class=\"callout alerta\"><b class=\"lbl\">Watch out</b>They vary with each case: weight, age, kidney and liver function, other conditions and drugs it's already on. Check an up-to-date formulary.</div><div class=\"tbl\"><table><thead><tr><th>Drug</th><th>Guide dose</th><th>What for</th></tr></thead><tbody><tr><td>Pyridostigmine</td><td>0.5–2 mg/kg PO q8–12h</td><td>Myasthenia gravis</td></tr><tr><td>Cephalexin</td><td>22–30 mg/kg PO q8–12h</td><td>Discospondylitis; adjust based on culture</td></tr></tbody></table></div>", "maps": [{"n": 32, "title": "Thoracolumbar disc herniation", "mirar": "the patient profile, the grades and the plan for each one.", "error": "giving corticosteroids in the acute phase.", "extra": ""}, {"n": 33, "title": "Cervical disc herniation", "mirar": "pain as the main sign and \"root signature\".", "error": "reading lameness in a thoracic limb as an ortho problem.", "extra": ""}, {"n": 34, "title": "Fibrocartilaginous embolism", "mirar": "peracute, non-painful, asymmetric and non-progressive.", "error": "confusing it with a disc herniation and operating without imaging.", "extra": ""}, {"n": 35, "title": "Discospondylitis", "mirar": "the endplate lysis on imaging and the cultures.", "error": "not testing for <em>Brucella canis</em> (it's zoonotic).", "extra": ""}, {"n": 36, "title": "Degenerative myelopathy", "mirar": "chronic, progressive and non-painful, in older dogs.", "error": "diagnosing it from the genetic test alone.", "extra": ""}, {"n": 37, "title": "Wobbler syndrome", "mirar": "the two-engine gait and the breeds.", "error": "using a neck collar instead of a harness.", "extra": ""}, {"n": 38, "title": "Lumbosacral stenosis", "mirar": "lumbosacral pain and the L7–S3 reflexes.", "error": "confusing it with hip dysplasia.", "extra": ""}, {"n": 39, "title": "Polyradiculoneuritis and flaccid paralyses", "mirar": "flaccid and ascending, with pain perception preserved; the differentials.", "error": "not monitoring breathing.", "extra": ""}, {"n": 40, "title": "Myasthenia gravis", "mirar": "exercise-induced weakness and megaesophagus.", "error": "not thinking of myasthenia in a dog that regurgitates.", "extra": ""}, {"n": 41, "title": "The cat that can't walk on its hind legs", "mirar": "the 5 Ps and the femoral pulse.", "error": "ordering spinal radiographs without palpating the pulse.", "extra": ""}]}, {"n": 12, "title": "Quick differential diagnosis", "html": "<p>Once you know <strong>where</strong> the lesion is and <strong>how it presented</strong>, the list of possible causes shrinks on its own. Ask yourself these questions in order, then find the matching row in the table:</p><ol><li><strong>Where is it?</strong> (the region from Module 7)</li><li><strong>How did it start?</strong> Peracute (minutes to hours), acute (days) or chronic (weeks to months).</li><li><strong>Is it progressing?</strong></li><li><strong>Is there pain?</strong></li><li><strong>Is it symmetric?</strong></li></ol><div class=\"tbl\"><table><thead><tr><th>Presentation</th><th>Think of</th></tr></thead><tbody><tr><td>Peracute, not progressing after 24 h, non-painful, asymmetric</td><td>Fibrocartilaginous embolism, acute non-compressive nucleus pulposus extrusion</td></tr><tr><td>Acute, painful</td><td>Type I disc herniation, trauma, discospondylitis, meningitis</td></tr><tr><td>Chronic and progressive, non-painful</td><td>Degenerative myelopathy, type II disc herniation, wobbler syndrome, some neoplasms</td></tr><tr><td>Chronic and progressive, painful</td><td>Neoplasia, discospondylitis, lumbosacral stenosis</td></tr><tr><td>Acute, flaccid, ascending, all 4 limbs</td><td>Polyradiculoneuritis, botulism, acute myasthenia, tick paralysis</td></tr><tr><td>Cat, acute, pelvic limbs, severe pain, no pulse</td><td>Aortic thromboembolism</td></tr></tbody></table></div>", "maps": [{"n": 42, "title": "Differentials by location", "mirar": "the most common causes in each region.", "error": "thinking only of disc herniation in every patient that can't walk.", "extra": ""}, {"n": 43, "title": "Acute or chronic · painful or non-painful", "mirar": "answer the two questions (sudden or gradual? Does it hurt?) and find your presentation. The pulseless cat goes under \"sudden, painful\", but it isn't spinal.", "error": "not asking how it started: the onset tells you more than any test.", "extra": ""}]}, {"n": 13, "title": "Clinical cases", "html": "<p>Read the case, decide before you look at the answer, and compare it with what you would have done.</p>", "maps": [], "casos": [{"title": "5-year-old Dachshund that can't get up on its hind legs", "pres": "<p>Yesterday it jumped off the couch and yelped. Today it can't walk on its hind legs. Thoracic limbs normal; pelvic limbs with no voluntary movement, increased patellar, flexor present. Cutaneous trunci cut-off at the level of L3. Deep pain perception present.</p>", "res": "<ul><li><strong>Localization:</strong> T3–L3 (normal thoracic limbs, UMN pelvic limbs). The cutaneous trunci places the lesion near L1–L2.</li><li><strong>Grade:</strong> 4 (plegia with deep pain perception).</li><li><strong>Suspected:</strong> type I disc herniation.</li><li><strong>Plan:</strong> analgesia, no corticosteroids, bladder care, <strong>refer for MRI or CT and surgery</strong>.</li></ul>"}, {"title": "6-year-old Labrador that lost the use of its left hind leg while playing", "pres": "<p>It yelped while playing fetch; within minutes it wasn't bearing weight on the left pelvic limb. The next day it's the same, with no pain on spinal palpation. Left pelvic limb with deficits, right almost normal. Deep pain perception present.</p>", "res": "<ul><li><strong>Localization:</strong> T3–L3, asymmetric.</li><li><strong>Suspected:</strong> fibrocartilaginous embolism (peracute, non-progressive, non-painful, asymmetric).</li><li><strong>Plan:</strong> MRI to confirm; supportive care and physical rehabilitation. Good prognosis.</li></ul>"}, {"title": "Mixed-breed dog hit by a car", "pres": "<p>Carried in by the owner, in shock. Thoracic limbs rigid in extension, but with good proprioception; pelvic limbs paralyzed, no voluntary movement; pelvic limb reflexes present; deep pain perception absent.</p>", "res": "<ul><li><strong>First:</strong> treat the shock, immobilize on a board and give analgesia.</li><li><strong>Posture:</strong> Schiff-Sherrington (not a cervical lesion).</li><li><strong>Localization:</strong> T3–L3. <strong>Grade 5.</strong></li><li><strong>Plan:</strong> radiographs without rotating the patient, and CT; <strong>urgent referral</strong>. Guarded prognosis.</li></ul>"}, {"title": "10-year-old German Shepherd that \"drags its feet\"", "pres": "<p>For 6 months it has been scuffing its hind toes, getting progressively worse. No pain. Pelvic limbs with proprioceptive ataxia and normal to increased reflexes; thoracic limbs normal.</p>", "res": "<ul><li><strong>Localization:</strong> T3–L3.</li><li><strong>Suspected:</strong> degenerative myelopathy (chronic, progressive, non-painful) versus type II disc herniation or neoplasia.</li><li><strong>Plan:</strong> MRI to rule out compression; SOD1 test; physical rehabilitation.</li></ul>"}, {"title": "9-year-old female cat that suddenly can't walk on its hind legs", "pres": "<p>It's vocalizing and won't let anyone touch it. Cold pelvic limbs, pale paw pads, no femoral pulse.</p>", "res": "<ul><li><strong>Presumptive diagnosis:</strong> aortic thromboembolism. <strong>It isn't spinal.</strong></li><li><strong>Plan:</strong> strong analgesia, oxygen and an urgent cardiac assessment.</li></ul>"}]}]}]};
+var HASHES = {"d26026474104e3b75197d2c719e7eb091ac70ec8cbd7859f84222183e0966189": "us"};
+var PRODS = {"us": {"pdfs": "https://drive.google.com/drive/folders/1Igd0mWNItAoRgR_TpykX2WqB1bLv4KXv?usp=drive_link", "cupon": "", "cupon_texto": "", "productos": [{"nombre": "3 Bibles: Orthopedics + Endocrinology + Cardiology", "img": "img/tienda-pack3.webp", "rib": "−85%", "destacado": "Best value", "logro": "All three Bibles together, for much less than buying them one by one. Open them right here in the app and as PDFs.", "link": "https://vetacademia.online/checkout/3-bibles-orthopedics-endocrinology-cardiology-app-customer-p", "clave": "pack3", "precio": "$23.99"}, {"nombre": "The Complete Veterinary Neurology Collection", "img": "img/tienda-coleccion.webp", "rib": "−71%", "destacado": "The one you skipped", "logro": "Didn't add it after your purchase? All the neuro that isn't spinal cord, so you can stop referring those cases.", "link": "https://vetacademia.online/checkout/the-complete-veterinary-neurology-collection-app-customer-pr", "clave": "col", "precio": "$23.99"}, {"nombre": "Neuro Rescue: How to Manage the Acute Neuro Patient", "img": "img/tienda-rescate.webp", "rib": "−50%", "logro": "What to do, minute by minute, for trauma, acute spinal cord compression, high ICP and toxicities.", "link": "https://vetacademia.online/checkout/neuro-rescue-how-to-manage-the-acute-neuro-patient-app-custo", "clave": "resc", "precio": "$18.99"}, {"nombre": "The Daily Clinic Kit: 5 Quick Guides for Everyday Cases", "img": "img/tienda-kit.webp", "rib": "−56%", "logro": "Neuro or ortho?, emergency triage, seizures in the ER, the spinal cord injury patient and reading spinal rads.", "link": "https://vetacademia.online/checkout/the-daily-clinic-kit-5-quick-guides-for-everyday-cases-app-c", "clave": "kit", "precio": "$16.99"}], "v2": true, "oferta_titulo": "🔥 Launch price, only for app customers", "oferta_texto": "This is our launch price for the app. It will go up, and we can't promise how long it will last. If you're interested, grab it now.", "premio": "https://vetacademia.online/checkout/3-bibles-orthopedics-endocrinology-cardiology-app-quiz-rewar", "premio_texto": "The 3 Bibles bundle (Orthopedics + Endocrinology + Cardiology) for $17.99 instead of $23.99.", "todo": "https://vetacademia.online/checkout/take-it-all-3-bibles-neuro-rescue-daily-clinic-kit-app-frida", "todo_texto": "The 3 Bibles + Neuro Rescue + The Daily Clinic Kit for $37.99. Bought separately: $59.97."}};
+var EXTRAS = {"47bd1043c47b765b6b3a6a8e2ae60d9307978855b36802be3788ddf63e47ac11": [{"k": "col", "n": "The Complete Veterinary Neurology Collection", "img": "img/tienda-coleccion.webp", "l": "VzVHROaMHl4m8VciVh8ehfABRyvwrFuzD+PxDB+doH+J87UGbzjEYMdYMhlXDYFvw3udThAX0E5HwnqJaxdWTen3d11Kr3raW1/KPeAqaH/FOrBN", "w": "MEP/d3k0nffjUnQ/lQ3R1dBwFnOWo2nD2RlC6So13KRsm0a03UTDbQVOU4IsZ1uoB/pidBysP66Y5FVI"}], "51c9fcf140ebbfe2aa974addcf3381f9069fa4cf78d0145ce9b2e8fc29dd5913": [{"k": "resc", "n": "Neuro Rescue: How to Manage the Acute Neuro Patient", "img": "img/tienda-rescate.webp", "l": "JJ45FzoPwjDC//XVhmS89uENt+B7SYxkhtkgDXK20I2qPDJxDmvd+wmcyipcl1KVpWSe9RTALmTMOFIrowG5TqX3IuiD/axE4nU/9acIMFmw9Cja", "w": "zvde4CRLoxs6nKgX5artgBqjSzYgPyZTiU+H1jliNMAEsAt+ESWOKPV8VvpHbjKNaV0UvXhFXrC2a/To"}], "7feb1c7aeacf475461b893831d5acb53259e53ebd8a7892d51ba53bd4dc9f520": [{"k": "orto", "n": "The Veterinary Orthopedics Bible", "img": "img/tienda-orto.webp", "l": "Ue6viR4PUdgAENf4vevIZHGJE08t4LLDimXX7WDc02pIhoB3M1mHjdHown9URpQbvbWhvayjk7CQIU0AtaTfSjwrqUaGoDuXTjtc5JDMFuInwIGw", "w": "gpPMC/RMFr9cb4EjIS7TZkNGWARIfFXfS8QKb2kBICYE1nN9k2y3bH5O6tZJoTT9QoFop1JCCu/G4tdc"}, {"k": "endo", "n": "The Veterinary Endocrinology Bible", "img": "img/tienda-endo.webp", "l": "Ue6viR4PUdgAENf4vevIZHGJE08t4LLDimXX7WDc02pIhoB3M1mHjdHown9URpQbvbWhvayjk7CQIU0AtaTfSjwrqUaGoDuXTjtc5JDMFuInwIGw", "w": "bGYiRQWVijy0PvEbeHVYkjlEK9T1q/qXRr3NNI3mlKfMryADoQtpLaPd5OizAS3MXEEn2gZWZ/8H/JtC"}, {"k": "cardio", "n": "The Veterinary Cardiology Bible", "img": "img/tienda-cardio.webp", "l": "Ue6viR4PUdgAENf4vevIZHGJE08t4LLDimXX7WDc02pIhoB3M1mHjdHown9URpQbvbWhvayjk7CQIU0AtaTfSjwrqUaGoDuXTjtc5JDMFuInwIGw", "w": "kpEfSTvXn2Dc0aQIf+mUbGzsPzBE8Q80HW/c/9Ef5dN6ie0aqKT4ZOjIwVrZlfZxvkMCTvRGXHDjBxAN"}], "e7caeb73f70d55d0df2f165d5c026df5d8cdb414adef7e7d4926207c688cb43c": [{"k": "kit", "n": "The Daily Clinic Kit: 5 Quick Guides for Everyday Cases", "img": "img/tienda-kit.webp", "l": "CMCL+tYzdAKnjkC8lG1mDXR6dJSTsKXOzqrCikwJohXqe1qF/akHHT1hOTG/mO4OCjhSPmfko8+mXzsFvYDhhKMzUPHf2ZMWN/CGVdjrAW3Pxqxk"}], "d987f3621876b6f913809dfea4f92aeccfd441ee47aa5f86b62cf8b9ba4d9372": [{"k": "orto", "n": "The Veterinary Orthopedics Bible", "img": "img/tienda-orto.webp", "l": "/ZrES0LQckzBaJ6YuBEYOpyQ+xxRSlBY9+e5p2b14mvSNhEf/eHMfcGXqTOrJYpIYhKQSc51Ia8hlidqxcvLpAyRmd5wmF5MKSG6+MyW0ozD6SpR", "w": "sin8qusAcltfELwh6CPea53O8nlDOGxhEibkvC5ZKMnZSkTh7KlO/EnNX5XrCqnppWhrm19FHSySIuo5"}, {"k": "endo", "n": "The Veterinary Endocrinology Bible", "img": "img/tienda-endo.webp", "l": "/ZrES0LQckzBaJ6YuBEYOpyQ+xxRSlBY9+e5p2b14mvSNhEf/eHMfcGXqTOrJYpIYhKQSc51Ia8hlidqxcvLpAyRmd5wmF5MKSG6+MyW0ozD6SpR", "w": "Qim8dSJdSItHqylm3D/N2tMeRWLH454KCJJ9uVxmHBpmN7UETX6Oa9UGZDrTtRONzQMuEMhA14/uBDlA"}, {"k": "cardio", "n": "The Veterinary Cardiology Bible", "img": "img/tienda-cardio.webp", "l": "/ZrES0LQckzBaJ6YuBEYOpyQ+xxRSlBY9+e5p2b14mvSNhEf/eHMfcGXqTOrJYpIYhKQSc51Ia8hlidqxcvLpAyRmd5wmF5MKSG6+MyW0ozD6SpR", "w": "77QGQFH7YLdYSlCHABJGAcqZLOJZxPdaoenThI3yZ43WO4maLX5Fwx4Sn1h3dMH5aaK8CJ92BckVOaxp"}, {"k": "resc", "n": "Neuro Rescue: How to Manage the Acute Neuro Patient", "img": "img/tienda-rescate.webp", "l": "/ZrES0LQckzBaJ6YuBEYOpyQ+xxRSlBY9+e5p2b14mvSNhEf/eHMfcHTsg6bJNsrWhSeN/R9ENklzl9x+8nXqUWs464cs0E7KSG6+MyW0ozD6SpR", "w": "8j5UpnUemWGE3SnXDfk0p3Qu/uEEv2nmNHIE9KF4CloXAe9QgJLSu3fgD6tWf5Sm5tyVB3/9QB+z5Il2"}, {"k": "kit", "n": "The Daily Clinic Kit: 5 Quick Guides for Everyday Cases", "img": "img/tienda-kit.webp", "l": "/ZrES0LQckzBaJ6YuBEYOpyQ+xxRSlBY9+e5p2b14mvSNhEf/eHMff+X0iKVAJhPG3aFQo4GJvJexBlP3OrsmWDe29EhjCEZKSG6+MyW0ozD6SpR"}]};
+var LIBROS = {"col": {"titulo": "The Complete Veterinary Neurology Collection", "bajada": "The neuro that isn't spinal cord: cranial nerves, vestibular disease, the brain and how to work up each case.", "tapa": "img/tienda-coleccion.webp", "file": "libros/col-e3fdc4bd13.bin", "u": "Volume", "up": "volumes", "pdftxt": "The 4 volumes and the printable quick sheets", "ct": "chapters", "ncaps": 36, "nmapas": 18, "nesq": 10, "ncasos": 10, "tomos": [{"n": 1, "title": "Cranial Nerves", "caps": ["All 12 Cranial Nerves on One Page", "The Exam Nerve by Nerve, and Its Pitfalls", "Pupils and Vision", "Horner's Syndrome in Depth", "Facial Paralysis", "Dropped Jaw, or a Mouth That Won't Open", "Dysphagia, Regurgitation and Neurologic Megaesophagus", "Tongue and Larynx", "Clinical Cases"]}, {"n": 2, "title": "Vestibular Disease", "caps": ["How the Vestibular System Works", "The Signs", "Central or Peripheral?", "Idiopathic Vestibular Disease in the Older Dog and the Cat", "Otitis Media and Interna", "Other Causes", "What to Order in Vestibular Disease", "Supportive Care", "Clinical Cases"]}, {"n": 3, "title": "Neurologic Disorders", "caps": ["The Brain by Region", "Behavior Changes, Circling and Head Pressing", "Epilepsy: Diagnosis and Long-Term Management", "Meningoencephalitis", "Hydrocephalus and Malformations", "Cerebellar Disease and Tremors", "Metabolic Encephalopathies", "Common Neurologic Toxicities", "Neuromuscular Disease That Isn't Spinal Cord", "Weakness That Comes and Goes", "Intracranial Tumors: When to Suspect Them", "Clinical Cases"]}, {"n": 4, "title": "Diagnostics and Clinical Workup", "caps": ["Diagnostic Tests", "How to Read an MRI or CSF Report Without Being a Specialist", "Differential Diagnosis with VITAMIN D", "Differentials by Presenting Sign", "What to Order, in Order, Based on Your Suspicion", "Workup Protocols by Presenting Complaint"]}]}, "resc": {"titulo": "Neuro Rescue", "bajada": "The acute neuro patient: ICP, trauma, spinal cord compression, vascular cases and toxicities, minute by minute.", "tapa": "", "file": "libros/resc-9c8d7fcb94.bin", "u": "Volume", "up": "volumes", "pdftxt": "The 5 volumes, ready to print", "ct": "chapters", "ncaps": 28, "nmapas": 0, "nesq": 6, "ncasos": 10, "tomos": [{"n": 1, "title": "Increased ICP and hydrocephalus", "caps": ["How to tell intracranial pressure is rising", "The modified Glasgow Coma Scale", "How to bring ICP down: the first-minutes protocol", "Hydrocephalus", "2 clinical cases"]}, {"n": 2, "title": "Trauma", "caps": ["The HBC patient: life first, neurology second", "Head trauma", "Spinal trauma: fractures and luxations", "Peripheral nerve injuries in trauma", "2 clinical cases"]}, {"n": 3, "title": "Acute spinal cord compression", "caps": ["The disc that compresses the cord: how it shows up in the ER", "The grades and deep pain perception", "What to do in the first hours", "Progressive myelomalacia: what you need to warn the owner about", "Other acute compressions that aren't a disc", "2 clinical cases"]}, {"n": 4, "title": "Severe vascular and vestibular cases", "caps": ["How to recognize a vascular event", "Fibrocartilaginous embolism (FCE) and acute noncompressive nucleus pulposus extrusion", "Strokes in dogs and cats", "Severe vestibular disease in the ER", "2 clinical cases"]}, {"n": 5, "title": "Toxicities and metabolic crises", "caps": ["The general protocol for any toxicity", "Intravenous lipid emulsion (ILE): when and how", "The cat exposed to a dog spot-on (permethrin)", "Ivermectin and the dog with the MDR1 mutation", "Other neurotoxins you'll see in the ER", "Metabolic crises that look neurologic", "2 clinical cases"]}]}, "orto": {"titulo": "The Veterinary Orthopedics Bible", "bajada": "Read the rads in order, recognize each fracture and luxation, and get the maneuvers and bandages right.", "tapa": "img/tienda-orto.webp", "file": "libros/orto-b2e34a5dac.bin", "u": "Part", "up": "parts", "pdftxt": "The Bible and its bonuses, ready to print", "ct": "modules", "ncaps": 10, "nmapas": 36, "nesq": 0, "ncasos": 5, "tomos": [{"n": 1, "title": "Reading Rads, the Exam and Fracture Classification", "caps": ["Orthopedic radiographs", "The orthopedic exam in 5 steps", "Classifying a fracture"]}, {"n": 2, "title": "Common Fractures, Luxations and Exam Maneuvers", "caps": ["The most common fractures", "Luxations", "Orthopedic maneuvers (part one)"]}, {"n": 3, "title": "Dysplasias, Bandages and Clinical Decisions", "caps": ["Orthopedic maneuvers (part two): the diseases you're looking for", "Bandages and immobilization", "Making the call", "Cases: \"What would you do?\""]}]}, "endo": {"titulo": "The Veterinary Endocrinology Bible", "bajada": "Put endocrine cases in order: what to run first, how to read it and how to treat.", "tapa": "img/tienda-endo.webp", "file": "libros/endo-a313ded4af.bin", "u": "Part", "up": "parts", "pdftxt": "The Bible and its bonuses, ready to print", "ct": "chapters", "ncaps": 16, "nmapas": 12, "nesq": 0, "ncasos": 6, "tomos": [{"n": 1, "title": "Thinking endocrine, and diabetes", "caps": ["The endocrine patient", "How to order and read hormone tests", "Diabetes mellitus", "Diabetic ketoacidosis and insulin-induced hypoglycemia"]}, {"n": 2, "title": "The adrenal glands and the thyroid", "caps": ["Hyperadrenocorticism (Cushing's syndrome)", "Hypoadrenocorticism (Addison's disease)", "Hypothyroidism (dogs)", "Hyperthyroidism (cats)"]}, {"n": 3, "title": "Acromegaly, aldosterone, insulinoma, calcium and diabetes insipidus", "caps": ["Hypersomatotropism (feline acromegaly)", "Primary hyperaldosteronism (cats)", "Insulinoma (dogs)", "Primary hyperparathyroidism and the approach to hypercalcemia", "Hypocalcemia: eclampsia and hypoparathyroidism", "Diabetes insipidus"]}, {"n": 4, "title": "Algorithms and cases", "caps": ["The order of the workup", "What would you do?"]}]}, "cardio": {"titulo": "The Veterinary Cardiology Bible", "bajada": "Auscultate, read the rads, the ECG and the echo, and treat heart disease in dogs and cats.", "tapa": "img/tienda-cardio.webp", "file": "libros/cardio-e67a316b73.bin", "u": "Part", "up": "parts", "pdftxt": "The Bible and its bonuses, ready to print", "ct": "chapters", "ncaps": 19, "nmapas": 18, "nesq": 0, "ncasos": 6, "tomos": [{"n": 1, "title": "The Exam and the Diagnostics", "caps": ["Auscultation", "The Murmur: What Type Is It and What Does It Mean?", "Thoracic Radiographs and VHS, Step by Step", "The ECG on One Page", "The Arrhythmias You Need to Recognize", "Reading the Echo Report Without Being a Cardiologist"]}, {"n": 2, "title": "The Diseases", "caps": ["Myxomatous Mitral Valve Disease (MMVD)", "Dilated Cardiomyopathy (DCM)", "Feline Hypertrophic Cardiomyopathy (HCM)", "Feline Aortic Thromboembolism (FATE)", "Pericardial Effusion and Tamponade", "Heartworm Disease", "Congenital Heart Disease", "Systemic Hypertension"]}, {"n": 3, "title": "Emergencies, Drugs and Monitoring", "caps": ["Coughing or Dyspneic: Heart or Lungs?", "Pulmonary Edema in the ER", "Cardiac Drugs on One Page", "Home Monitoring: The Resting Respiratory Rate", "Cases: What Would You Do?"]}]}};
+function region(){ return HASHES[sget("bn_ok")] || "us"; }
+var IMG = function(n){ return "img/mapa-" + (n<10?"0":"") + n + ".webp"; };
+
+/* ---------- guardado local (puede fallar: la app anda igual) ---------- */
+var mem = {};
+function sget(k){ try{ var v = localStorage.getItem(k); return v===null ? (k in mem ? mem[k] : null) : v; }catch(e){ return k in mem ? mem[k] : null; } }
+function sset(k,v){ mem[k]=v; try{ localStorage.setItem(k,v); }catch(e){} }
+function getRead(){ try{ return JSON.parse(sget("bn_leidos")||"[]"); }catch(e){ return []; } }
+
+/* ---------- datos derivados ---------- */
+var MODS = [], MAPS = {};
+D.parts.forEach(function(p){ p.modules.forEach(function(m){ m.part = p.n; m.partTitle = p.title; MODS.push(m); m.maps.forEach(function(mp){ mp.mod = m.n; MAPS[mp.n] = mp; }); }); });
+var MAPNUMS = Object.keys(MAPS).map(Number).sort(function(a,b){return a-b;});
+function modByN(n){ for(var i=0;i<MODS.length;i++) if(MODS[i].n===n) return MODS[i]; return null; }
+function esc(s){ return String(s).replace(/[&<>"]/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+function fold(s){ return String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,""); }
+function strip(h){ return String(h).replace(/<[^>]+>/g," "); }
+
+/* ---------- entrada con código ---------- */
+function sha(t){
+  if(!(window.crypto && crypto.subtle)) return Promise.reject();
+  return crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)).then(function(b){
+    return Array.prototype.map.call(new Uint8Array(b),function(x){ return ("0"+x.toString(16)).slice(-2); }).join("");
+  });
+}
+/* ---------- Mis compras: lo que sumó después (link …/#compra-CODIGO del mail de entrega) ---------- */
+var OWNED = [];
+function myCodes(){ try{ var l = JSON.parse(sget("bn_compras")||"[]"); return Array.isArray(l) ? l : []; }catch(e){ return []; } }
+function cleanCode(raw){ var s = String(raw||""), m = s.match(/compra-([A-Za-z0-9]+)/); return (m ? m[1] : s).toUpperCase().replace(/[^A-Z0-9]/g,""); }
+function claim(raw){
+  var c = cleanCode(raw); if(!c) return Promise.resolve(false);
+  return sha(c).then(function(h){
+    if(!EXTRAS[h]) return false;
+    var l = myCodes(); if(l.indexOf(c) < 0){ l.push(c); sset("bn_compras", JSON.stringify(l)); }
+    return true;
+  });
+}
+function unlockLink(c, b64){
+  var b = Uint8Array.from(atob(b64), function(ch){ return ch.charCodeAt(0); }), ps = [];
+  for(var i=0; i<Math.ceil(b.length/32); i++) ps.push(crypto.subtle.digest("SHA-256", new TextEncoder().encode(c+":"+i)));
+  return Promise.all(ps).then(function(ks){
+    var out = new Uint8Array(b.length);
+    for(var j=0; j<b.length; j++) out[j] = b[j] ^ new Uint8Array(ks[Math.floor(j/32)])[j%32];
+    return new TextDecoder().decode(out);
+  });
+}
+function refreshOwned(){
+  return Promise.all(myCodes().map(function(c){
+    return sha(c).then(function(h){
+      return Promise.all((EXTRAS[h]||[]).map(function(it){ return unlockLink(c, it.l).then(function(u){ return {k:it.k, n:it.n, img:it.img, url:u, w:it.w, c:c}; }); }));
+    });
+  })).then(function(arr){
+    var seen = {}, out = [];
+    arr.forEach(function(a){ a.forEach(function(x){ if(!seen[x.k]){ seen[x.k] = 1; out.push(x); } else if(x.w){ out.forEach(function(o){ if(o.k===x.k && !o.w){ o.w = x.w; o.c = x.c; } }); } }); });
+    OWNED = out; return out;
+  }, function(){ return OWNED; });
+}
+function owns(k){ return OWNED.some(function(x){ return x.k === k; }); }
+
+var gate = document.getElementById("gate"), app = document.getElementById("app");
+function openApp(){ gate.hidden = true; app.hidden = false; refreshOwned().then(render, render); }
+document.getElementById("gateForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  var raw = document.getElementById("code").value.toUpperCase().replace(/\s+/g,"");
+  var errEl = document.getElementById("gateErr");
+  if(!raw){ errEl.textContent = "Enter your code to get in."; errEl.hidden = false; return; }
+  sha(raw).then(function(h){
+    if(HASHES[h]){ sset("bn_ok", h); errEl.hidden = true; openApp(); }
+    else { errEl.textContent = "That code isn’t right. Check your purchase email, or write to us and we’ll resend it."; errEl.hidden = false; }
+  }, function(){ errEl.textContent = "Your browser couldn’t check the code. Open the app in an up-to-date version of Chrome or Safari."; errEl.hidden = false; });
+});
+
+/* ---------- tamaño de letra ---------- */
+var sizeBtn = document.getElementById("sizeBtn");
+function applySize(){ var xl = sget("bn_size")==="xl"; if(xl) document.documentElement.setAttribute("data-size","xl"); else document.documentElement.removeAttribute("data-size"); sizeBtn.textContent = xl ? "A−" : "A+"; }
+sizeBtn.addEventListener("click", function(){ sset("bn_size", sget("bn_size")==="xl" ? "" : "xl"); applySize(); });
+applySize();
+
+/* ---------- navegación ---------- */
+var view = document.getElementById("view"), topTitle = document.getElementById("topTitle"), backBtn = document.getElementById("backBtn");
+function go(h){ if(location.hash === "#"+h) render(); else location.hash = h; }
+document.querySelectorAll(".tab").forEach(function(t){ t.addEventListener("click", function(){ go(t.getAttribute("data-go")); }); });
+backBtn.addEventListener("click", function(){ history.length > 1 ? history.back() : go("inicio"); });
+window.addEventListener("hashchange", function(){ if(!app.hidden) render(); });
+view.addEventListener("click", function(e){
+  var el = e.target.closest("[data-go]"); if(el){ e.preventDefault(); go(el.getAttribute("data-go")); return; }
+  var z = e.target.closest("[data-zoom]"); if(z){ openZoom(+z.getAttribute("data-zoom")); return; }
+  var bz = e.target.closest("[data-bzoom]"); if(bz && CURBOOK){ var bm = CURBOOK.mapas[bz.getAttribute("data-bzoom")]; if(bm) openZoomSrc(bm.img, "Map "+bm.n+" · "+bm.title); return; }
+  var rb = e.target.closest("[data-breso]"); if(rb){ var re = document.getElementById("breso"+rb.getAttribute("data-breso")); re.hidden = !re.hidden; rb.textContent = re.hidden ? "Show the answer" : "Hide the answer"; return; }
+  var ab = e.target.closest("[data-ans]"); if(ab){ treeAnswer(ab); return; }
+  var tr = e.target.closest("[data-tree-reset]"); if(tr){ treeReset(tr.closest(".tree")); return; }
+  var ta = e.target.closest("[data-tree-all]"); if(ta){ treeAll(ta.closest(".tree")); return; }
+});
+
+function setTab(name){ document.querySelectorAll(".tab").forEach(function(t){ if(t.getAttribute("data-go")===name) t.setAttribute("aria-current","page"); else t.removeAttribute("aria-current"); }); }
+function frame(title, tab, back, html){
+  topTitle.textContent = title; setTab(tab); backBtn.hidden = !back;
+  view.innerHTML = '<div class="stack fade">' + html + '</div>';
+  window.scrollTo(0,0);
+}
+
+function render(){
+  var h = (location.hash||"").replace("#","") || "inicio";
+  var m;
+  if(h==="inicio") return home();
+  if(h==="paciente") return patientHub();
+  if(h==="localizar") return patient();
+  if(h==="signos") return signs();
+  if(h==="sumar") return shop();
+  if(h==="compras") return compras();
+  if((m = h.match(/^libro-([a-z]+)-mapa-(\d+)$/))) return withBook(m[1], function(d){ bookMap(m[1], d, +m[2]); });
+  if((m = h.match(/^libro-([a-z]+)-(\d+)-(\d+)$/))) return withBook(m[1], function(d){ bookCap(m[1], d, +m[2], +m[3]); });
+  if((m = h.match(/^libro-([a-z]+)$/))) return withBook(m[1], function(d){ bookHome(m[1], d); });
+  if((m = h.match(/^compra-([A-Za-z0-9]+)$/))){
+    claim(m[1]).then(function(){ return refreshOwned(); }).then(function(){ go("compras"); }, function(){ go("compras"); });
+    return;
+  }
+  if(h==="estudiar") return study();
+  if(h==="mapas") return maps();
+  if(h==="prueba") return quiz();
+  if(h==="casos") return moduleView(13);
+  if((m = h.match(/^modulo-(\d+)$/))) return moduleView(+m[1]);
+  if((m = h.match(/^mapa-(\d+)$/))) return mapView(+m[1]);
+  home();
+}
+
+/* ---------- iconos ---------- */
+var IC = {
+  pac:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6v4H9z"/><path d="M6 5H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-1"/><path d="M9 13l2 2 4-4"/></svg>',
+  book:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></svg>',
+  map:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>',
+  quiz:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14"/><path d="M12 17.5v.01"/></svg>',
+  caso:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg>',
+  eye:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+  pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>',
+  lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 7.5-2"/><path d="M12 14v3"/></svg>'
+};
+var CHEV = '<svg class="chev" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
+function goCard(go, ic, t, s, primary){ return '<button class="card-go'+(primary?' primary':'')+'" data-go="'+go+'"><span class="ic">'+IC[ic]+'</span><span><strong>'+t+'</strong><span>'+s+'</span></span>'+CHEV+'</button>'; }
+
+/* ---------- Inicio ---------- */
+var PEARLS = [
+  {t:"Withdrawing the limb doesn’t prove it feels pain: the withdrawal reflex doesn’t go through the brain.", m:7},
+  {t:"The spinal cord is shorter than the spine: in most dogs, segments L4–S3 sit within vertebrae L3–L5.", m:1},
+  {t:"No deep pain perception means urgent referral.", m:26},
+  {t:"Radiographs alone can’t confirm a disc herniation: they don’t show the spinal cord or the disc. Order an MRI or CT.", m:24},
+  {t:"Increased reflexes don’t mean the patient is getting better: the UMN brake is gone.", m:5},
+  {t:"Palpate the spine at the end of the exam: if you do it first, the animal tenses up and the reflexes lose their value.", m:16},
+  {t:"Schiff-Sherrington looks cervical, but it isn’t: the thoracic limbs have normal proprioception and reflexes.", m:23}
+];
+function home(){
+  var read = getRead().length, total = MODS.length;
+  var p = PEARLS[new Date().getDate() % PEARLS.length];
+  var best = sget("bn_best");
+  frame("Home","inicio",false,
+    '<section class="hello"><p class="eyebrow">The Veterinary Neurology Bible</p><h2>What do you need right now?</h2></section>'+
+    '<div style="display:grid;gap:8px"><label for="q">Search a topic, a sign or a map</label><input type="search" id="q" placeholder="E.g., Schiff, bladder, cervical disc…"></div>'+
+    '<div class="results" id="results"></div>'+
+    (esViernes() && (PRODS[region()]||{}).todo ? '<button class="card-go" data-go="sumar" style="width:100%;text-align:left;background:linear-gradient(135deg,#12305A,#D7263D);color:#fff"><span class="ic">'+IC.lock+'</span><span><strong style="color:#fff">'+(tipoViernes()==="raspa" ? "🎟️ It’s Friday: scratch and win" : "🖤 Black Friday: get it all")+'</strong><span style="color:#fff;opacity:.9">Today only, until 11:59 PM ET · tap to see it</span></span>'+CHEV+'</button>' :
+      (sget("bn_premio") ? goCard("sumar","quiz","🏆 You have an unclaimed prize","The 3-Bible Pack at your prize price") : ''))+
+    '<div class="cards">'+
+      goCard("localizar","pin","Where’s the lesion?","Guided exam: region, what to order and what to do",true)+
+      goCard("signos","eye","Not sure what’s wrong?","Tell me what you see and I’ll tell you which conditions to consider")+
+      goCard("estudiar","book","Study a topic", read+" of "+total+" modules read")+
+      goCard("mapas","map","See the maps", MAPNUMS.length+" one-page maps, with zoom")+
+      goCard("prueba","quiz","Test yourself", QUIZ.length+" ER-style questions"+(best?" · your best: "+best+"/"+QUIZ.length:"")+((PRODS[region()]||{}).premio && !sget("bn_premio") ? " · 🏆 prize for 12 or more" : ""))+
+      goCard("casos","caso","Clinical cases","Make your call before you see the answer")+
+      goCard("sumar","lock","Add more Bibles to your practice","With your discount as an app owner")+
+    '</div>'+
+    ((PRODS[region()]||{}).pdfs ? '<a class="card-go" href="'+esc(PRODS[region()].pdfs)+'" target="_blank" rel="noopener"><span class="ic">'+IC.book+'</span><span><strong>My PDFs to download</strong><span>The full guide and the 5 bonuses, ready to print</span></span>'+CHEV+'</a>' : '')+
+    (OWNED.length ? goCard("compras","book","My purchases", OWNED.length===1 ? esc(OWNED[0].n) : OWNED.length+" items you’ve added to your library") : '')+
+    bookCards()+
+    '<div class="progress" aria-label="Reading progress"><i style="width:'+Math.round(read/total*100)+'%"></i></div>'+
+    '<button class="pearl" data-go="mapa-'+p.m+'" style="text-align:left;width:100%"><span class="eyebrow">Pearl of the day</span><p>'+esc(p.t)+'</p><small style="color:var(--muted)">See Map '+p.m+' →</small></button>'
+  );
+  var q = document.getElementById("q"), out = document.getElementById("results");
+  q.addEventListener("input", function(){ out.innerHTML = search(q.value); });
+}
+var SIDX = null;
+function buildIndex(){
+  SIDX = [
+    {go:"localizar", kind:"Tool", t:"Where’s the lesion? Guided exam", s:"5 questions", x:fold("guided exam neurolocalize neurolocalization localize where is the lesion wheres the lesion region")},
+    {go:"signos", kind:"Tool", t:"Not sure what’s wrong? Tell me what you see", s:"Conditions to consider", x:fold("not sure whats wrong what does it have symptoms signs differential diagnosis differentials ddx condition disease")}
+  ];
+  MODS.forEach(function(m){ SIDX.push({go:"modulo-"+m.n, kind:"Module "+m.n, t:m.title, s:"Part "+m.part, x:fold(m.title+" "+strip(m.html))}); });
+  MAPNUMS.forEach(function(n){ var mp = MAPS[n]; SIDX.push({go:"mapa-"+n, kind:"Map "+n, t:mp.title, s:"Module "+mp.mod, x:fold(mp.title+" "+strip(mp.mirar)+" "+strip(mp.error)), title:fold(mp.title)}); });
+}
+/* Palabras de la consulta → lo que la vete quiere ver aunque no use el término del libro */
+var SYN = [
+  {k:["hbc","hit by","by car","accident","trauma","fell","fall","fractur","luxat","fissure","broke","injur"], go:["mapa-29","mapa-30","mapa-23","modulo-10"]},
+  {k:["can't walk","cant walk","can’t walk","not walking","won't walk","wont walk","can't stand","cant stand","won't get up","wont get up","down dog","paraly","paraple","plegi","paresis","paretic","weak"], go:["localizar","signos","mapa-14","mapa-19"]},
+  {k:["bladder","urin","pee","incontinen","catheter","retention","express"], go:["mapa-15","mapa-28"]},
+  {k:["cat","kitten","feline","femoral pulse"], go:["mapa-41","mapa-20"]},
+  {k:["lame","limp","ortho","ligament","cruciate","ccl","acl","hip","dysplas"], go:["mapa-22","mapa-33","mapa-38"]},
+  {k:["dachshund","doxie","wiener","bulldog","frenchie","beagle","pekingese","poodle","chondrodystroph","herniat","ivdd","slipped disc","disc","disk"], go:["mapa-32","mapa-33"]},
+  {k:["doberman","great dane","wobbler","two-engine","two engine"], go:["mapa-37"]},
+  {k:["german shepherd","gsd","boxer","corgi","bernese","old dog","senior","geriatr","older"], go:["mapa-36","mapa-38"]},
+  {k:["neck","cervical","head low","head down","yelps when moved","cries when moved"], go:["mapa-33","mapa-37","mapa-31"]},
+  {k:["regurg","vomit","megaesoph","tires","exercise","myasthen"], go:["mapa-40"]},
+  {k:["fever","brucell","letharg","weight loss","losing weight","infect"], go:["mapa-35","mapa-31"]},
+  {k:["flaccid","tick","botulism","ascending","weak bark","coonhound"], go:["mapa-39"]},
+  {k:["steroid","corticosteroid","dexamethasone","prednisone","prednisolone","meloxicam","carprofen","nsaid","gabapentin","pregabalin","dose","dosing","analges","pain med","opioid","methadone","hydromorphone","tramadol","treatment","medicat"], go:["modulo-9","mapa-27"]},
+  {k:["rads","radiograph","x-ray","xray","mri","ct scan","myelogra","imaging","csf","spinal tap","diagnostic"], go:["mapa-24","mapa-25"]},
+  {k:["refer","emergenc","urgent","specialist","neurologist"], go:["mapa-26"]},
+  {k:["prognos","walk again","will he walk","will she walk","deep pain","dpp","owner","client"], go:["mapa-13","mapa-14"]},
+  {k:["rigid","extended","schiff"], go:["mapa-23"]},
+  {k:["trembl","shak","hunch","kyphosis","back pain","spinal pain","yelps when picked","won't jump","wont jump","stairs"], go:["mapa-31","mapa-32"]},
+  {k:["reflex","patellar","knee jerk","withdrawal","flexor","toe pinch","pinch"], go:["mapa-7","mapa-8","mapa-11"]},
+  {k:["rehab","physical therap","physio","pressure sore","bed sore","decubit","nursing care"], go:["mapa-28"]},
+  {k:["seizur","vestibular","horner","nystagmus","head tilt","blind","menace","cranial nerve"], go:["mapa-18"]},
+  {k:["knuckl","drag","scuff","worn nails","toes","proprio","crossing","wobbl","stagger","ataxi"], go:["mapa-17","mapa-12","mapa-36"]},
+  {k:["tail","lumbosacr","cauda equina","licks","licking"], go:["mapa-38"]}
+];
+function search(v){
+  v = fold(v.trim()); if(v.length < 2) return "";
+  if(!SIDX) buildIndex();
+  var byGo = {}; SIDX.forEach(function(it){ byGo[it.go] = it; });
+  var related = [], seen = {};
+  SYN.forEach(function(s){
+    var hit = s.k.some(function(k){ return v.indexOf(k) >= 0 || (v.length >= 4 && k.indexOf(v) === 0); });
+    if(hit) s.go.forEach(function(g){ if(!seen[g] && byGo[g]){ seen[g]=1; related.push(byGo[g]); } });
+  });
+  var words = v.split(/\s+/).map(function(w){ return w.length > 4 && /s$/.test(w) ? w.slice(0,-1) : w; });
+  var hits = SIDX.map(function(it){
+    if(seen[it.go]) return null;
+    var sc = 0; for(var i=0;i<words.length;i++){ if(it.x.indexOf(words[i])<0) return null; if(fold(it.t).indexOf(words[i])>=0) sc+=3; }
+    if(it.kind.indexOf("Map")===0) sc+=1; return {it:it, sc:sc};
+  }).filter(Boolean).sort(function(a,b){ return b.sc-a.sc; }).map(function(h){ return h.it; });
+  var all = related.slice(0,6).concat(hits).slice(0,9);
+  if(!all.length) return '<p class="legal">I didn’t find anything for “'+esc(v)+'”. Try what you see in the patient (for example: can’t walk, limping, cat, bladder) or use <a href="#signos">“Not sure what’s wrong?”</a></p>';
+  return all.map(function(it, i){ return '<button class="res" data-go="'+it.go+'"><span class="chip">'+it.kind+'</span>'+esc(it.t)+'<small>'+(i < related.length ? 'Related to “'+esc(v)+'” · ' : '')+it.s+'</small></button>'; }).join("");
+}
+
+/* ---------- Estudiar ---------- */
+function study(){
+  var read = getRead();
+  var html = '<section><p class="eyebrow">13 modules · 3 parts</p><h2 style="font-size:1.5rem;margin-top:4px">Study</h2><p class="legal" style="margin-top:6px">Each module has the explanation to make sense of it, its maps and the most common mistake.</p></section>';
+  html += bookCards();
+  D.parts.forEach(function(p){
+    html += '<h3 class="part-h">Part '+p.n+' · '+esc(p.title)+'</h3><div class="mod-list">';
+    p.modules.forEach(function(m){
+      var done = read.indexOf(m.n) >= 0;
+      html += '<button class="mod'+(done?' done':'')+'" data-go="modulo-'+m.n+'"><span class="num">'+m.n+'</span><span>'+esc(m.title)+'<small>'+(m.maps.length? m.maps.length+' map'+(m.maps.length>1?'s':''): (m.casos? m.casos.length+' cases':''))+(done?' · read':'')+'</small></span>'+CHEV+'</button>';
+    });
+    html += '</div>';
+  });
+  frame("Study","estudiar",false,html);
+}
+function mapBlock(mp){
+  return '<article class="mapcard"><button class="imgbtn" data-zoom="'+mp.n+'" aria-label="Enlarge Map '+mp.n+'"><img loading="lazy" src="'+IMG(mp.n)+'" alt="Map '+mp.n+': '+esc(mp.title)+'"><span class="zoomhint">Tap to zoom</span></button>'+
+    '<div class="body"><p class="eyebrow">Map '+mp.n+'</p><h3>'+esc(mp.title)+'</h3>'+
+    (mp.mirar?'<p class="kv" style="margin:0"><b>What to look for:</b> '+mp.mirar+'</p>':'')+
+    (mp.extra||'')+
+    (mp.error?'<div class="err-box"><b>Common mistake:</b> '+mp.error+'</div>':'')+
+    '</div></article>';
+}
+function moduleView(n){
+  var m = modByN(n); if(!m) return study();
+  var read = getRead(), done = read.indexOf(n) >= 0;
+  var idx = MODS.indexOf(m), next = MODS[idx+1], prev = MODS[idx-1];
+  var html = '<section><p class="eyebrow">Part '+m.part+' · Module '+m.n+'</p><h2 style="font-size:1.5rem;margin-top:4px">'+esc(m.title)+'</h2></section>';
+  html += '<div class="prose">'+m.html+'</div>';
+  if(m.casos){
+    html += '<h3 class="sec-title">The cases</h3>';
+    m.casos.forEach(function(c,i){
+      html += '<article class="caso"><p class="eyebrow">Case '+(i+1)+'</p><h3>'+esc(c.title)+'</h3>'+c.pres+
+        '<p style="font-weight:700">Where’s the lesion, and what do you do?</p>'+
+        '<button class="btn btn-soft" data-reso="'+i+'">Show the answer</button>'+
+        '<div class="reso" id="reso'+i+'" hidden>'+c.res+'</div></article>';
+    });
+  }
+  if(m.maps.length){
+    html += '<h3 class="sec-title">This module’s maps</h3>';
+    m.maps.forEach(function(mp){ html += mapBlock(mp); });
+  }
+  html += '<div class="row-btns"><button class="btn '+(done?'btn-line':'btn-main')+'" id="markRead">'+(done?'Read ✓ (tap to unmark)':'Mark as read')+'</button>'+
+    (next?'<button class="btn btn-soft" data-go="modulo-'+next.n+'">Next: Module '+next.n+' →</button>':'<button class="btn btn-soft" data-go="prueba">Test yourself →</button>')+'</div>'+
+    (prev?'<button class="btn btn-line" data-go="modulo-'+prev.n+'">← Module '+prev.n+'</button>':'');
+  frame(n===13?"Clinical cases":"Module "+n, "estudiar", true, html);
+  document.getElementById("markRead").addEventListener("click", function(){
+    var r = getRead(), i = r.indexOf(n); if(i>=0) r.splice(i,1); else r.push(n);
+    sset("bn_leidos", JSON.stringify(r)); var y = window.scrollY; moduleView(n); window.scrollTo(0,y);
+  });
+  view.querySelectorAll("[data-reso]").forEach(function(b){ b.addEventListener("click", function(){ var el = document.getElementById("reso"+b.getAttribute("data-reso")); el.hidden = !el.hidden; b.textContent = el.hidden ? "Show the answer" : "Hide the answer"; }); });
+}
+
+/* ---------- Mapas ---------- */
+var mapFilter = 0;
+function maps(){
+  var chips = '<div class="filters" role="group" aria-label="Filter by part">'+[0,1,2,3].map(function(p){ return '<button class="fchip" data-f="'+p+'" aria-pressed="'+(mapFilter===p)+'">'+(p?'Part '+p:'All')+'</button>'; }).join("")+'</div>';
+  var grid = '<div class="grid">'+MAPNUMS.filter(function(n){ return !mapFilter || modByN(MAPS[n].mod).part===mapFilter; }).map(function(n){
+    var mp = MAPS[n]; return '<button class="thumb" data-go="mapa-'+n+'"><img loading="lazy" src="'+IMG(n)+'" alt=""><span><em>Map '+n+'</em>'+esc(mp.title)+'</span></button>';
+  }).join("")+'</div>';
+  frame("Maps","mapas",false,'<section><p class="eyebrow">'+MAPNUMS.length+' one-page maps</p><h2 style="font-size:1.5rem;margin-top:4px">Maps</h2></section>'+chips+grid);
+  view.querySelectorAll("[data-f]").forEach(function(b){ b.addEventListener("click", function(){ mapFilter = +b.getAttribute("data-f"); maps(); }); });
+}
+function mapView(n){
+  var mp = MAPS[n]; if(!mp) return maps();
+  var i = MAPNUMS.indexOf(n), prev = MAPNUMS[i-1], next = MAPNUMS[i+1];
+  frame("Map "+n,"mapas",true, mapBlock(mp)+
+    '<button class="btn btn-main btn-block" data-go="modulo-'+mp.mod+'">Read the explanation (Module '+mp.mod+')</button>'+
+    '<div class="row-btns">'+(prev?'<button class="btn btn-line" data-go="mapa-'+prev+'">← Map '+prev+'</button>':'')+(next?'<button class="btn btn-line" data-go="mapa-'+next+'">Map '+next+' →</button>':'')+'</div>');
+}
+
+/* ---------- Zoom ---------- */
+var zoom = document.getElementById("zoom"), zImg = document.getElementById("zImg"), zArea = document.getElementById("zArea"), zLvl = 1, LV = [1,1.6,2.4,3.2];
+function setZ(l){ zLvl = l; zImg.style.width = (zArea.clientWidth*LV[l]) + "px"; }
+function openZoom(n){ var mp = MAPS[n]; openZoomSrc(IMG(n), "Map "+n+" · "+mp.title); }
+function openZoomSrc(src, title){ zImg.src = src; zImg.alt = title; document.getElementById("zTitle").textContent = title; zoom.hidden = false; document.body.style.overflow="hidden"; setZ(0); zArea.scrollTo(0,0); document.getElementById("zClose").focus(); }
+function closeZoom(){ zoom.hidden = true; document.body.style.overflow=""; }
+document.getElementById("zIn").addEventListener("click", function(){ if(zLvl<LV.length-1){ var cx=(zArea.scrollLeft+zArea.clientWidth/2)/zImg.clientWidth, cy=(zArea.scrollTop+zArea.clientHeight/2)/zImg.clientHeight; setZ(zLvl+1); zArea.scrollLeft = cx*zImg.clientWidth - zArea.clientWidth/2; zArea.scrollTop = cy*zImg.clientHeight - zArea.clientHeight/2; } });
+document.getElementById("zOut").addEventListener("click", function(){ if(zLvl>0) setZ(zLvl-1); });
+document.getElementById("zClose").addEventListener("click", closeZoom);
+zImg.addEventListener("dblclick", function(){ setZ(zLvl ? 0 : 2); });
+document.addEventListener("keydown", function(e){ if(e.key==="Escape" && !zoom.hidden) closeZoom(); });
+window.addEventListener("resize", function(){ if(!zoom.hidden) setZ(zLvl); });
+
+/* ---------- Examen guiado ---------- */
+var P = null;
+var LIMB = [
+  {v:"normal", t:"Normal", s:"Normal postural reactions, reflexes and tone."},
+  {v:"nms", t:"UMN signs", s:"Postural deficits with normal or increased reflexes and normal or increased tone (rigid)."},
+  {v:"nmi", t:"LMN signs", s:"Reduced or absent reflexes, low tone (flaccid), rapid atrophy."}
+];
+var GRADES = [
+  {v:1, t:"Pain only", s:"Walks normally; spinal pain."},
+  {v:2, t:"Walks, but weak or ataxic", s:"Ambulatory paresis."},
+  {v:3, t:"Can’t walk, but moves the limbs", s:"Non-ambulatory paresis."},
+  {v:4, t:"Doesn’t move the limbs, but has deep pain perception", s:"Plegia with deep pain perception."},
+  {v:5, t:"Doesn’t move the limbs and has no deep pain perception", s:"Plegia without deep pain perception."}
+];
+function patient(){ P = {step:0}; patientStep(); }
+function stepsBar(i, total){ var s=''; for(var k=0;k<total;k++) s+='<i class="'+(k<=i?'on':'')+'"></i>'; return '<div class="steps" aria-label="Step '+(i+1)+' of '+total+'">'+s+'</div>'; }
+function opts(list, key){ return '<div class="opts">'+list.map(function(o){ return '<button class="opt" data-k="'+key+'" data-v="'+o.v+'"><strong>'+o.t+'</strong>'+(o.s?'<span>'+o.s+'</span>':'')+'</button>'; }).join("")+'</div>'; }
+function patientStep(){
+  var s = P.step, body = '', TOTAL = 5;
+  if(s===0) body = '<p class="eyebrow">Step 1 of 5 · Look</p><h2 class="q-h">Is this a trauma case? (HBC, fall, blow)</h2>'+opts([{v:"si",t:"Yes, there was trauma"},{v:"no",t:"No"}],"trauma");
+  if(s===1) body = (P.trauma==="si"?'<div class="panel trauma"><h3>Trauma patient</h3><p style="margin:0">Patient first: airway, breathing, circulation and shock. Don’t make it walk, and don’t flex the neck or spine. Assess it immobilized, moving only the limbs.</p></div>':'')+
+    '<p class="eyebrow">Step 2 of 5 · Look</p><h2 class="q-h">Is mentation or any cranial nerve abnormal?</h2><div class="tip">Obtunded, stuporous or comatose, head tilt, nystagmus, absent menace response… If you’re not sure, check Map 18.</div>'+opts([{v:"si",t:"Yes"},{v:"no",t:"No, it’s alert and the cranial nerves are normal"}],"mental");
+  if(s===2) body = '<p class="eyebrow">Step 3 of 5 · Hands on</p><h2 class="q-h">How are the thoracic limbs?</h2><div class="tip">Go by the withdrawal (flexor) reflex: biceps and triceps reflexes are hard to elicit even in healthy dogs. If the limbs are rigid and extended but have normal proprioception and reflexes, it’s Schiff-Sherrington: choose “Normal”.</div>'+opts(LIMB,"tor");
+  if(s===3) body = '<p class="eyebrow">Step 4 of 5 · Hands on</p><h2 class="q-h">How are the pelvic limbs?</h2><div class="tip">Watch for the trap: an increased patellar with a reduced flexor in the same limb is a sciatic lesion (L6–S1). Choose “LMN signs”.</div>'+opts(LIMB,"pel");
+  if(s===4) body = '<p class="eyebrow">Step 5 of 5 · Localize</p><h2 class="q-h">How does it walk?</h2><div class="tip">Test deep pain perception with hemostats across the toe (phalanx). Only a conscious response counts: it turns its head, vocalizes or tries to bite. If it only withdraws the limb, that’s a reflex.</div>'+opts(GRADES,"grado");
+  frame("Patient","paciente", s>0, stepsBar(s,TOTAL)+body+(s>0?'<button class="btn btn-line" id="stepBack">← Previous step</button>':''));
+  view.querySelectorAll(".opt").forEach(function(b){ b.addEventListener("click", function(){
+    var k = b.getAttribute("data-k"), v = b.getAttribute("data-v"); P[k] = v;
+    if(k==="mental" && v==="si") return patientResult();
+    if(k==="grado") { P.grado = +v; return patientResult(); }
+    P.step++; patientStep();
+  }); });
+  var sb = document.getElementById("stepBack"); if(sb) sb.addEventListener("click", function(){ P.step--; patientStep(); });
+}
+var REG = {
+  "normal|nms": {r:"T3–L3", d:"Normal thoracic limbs and UMN pelvic limbs: the lesion is between the two intumescences.",
+    est:["Radiographs of T3–L3 in two views (lateral and VD), including the neighboring vertebrae.","Use the cutaneous trunci reflex: the point where the response appears is 1 to 2 vertebrae caudal to the lesion.","In chondrodystrophic breeds, disc herniations are most common between T11 and L2. To confirm a disc herniation: MRI or CT."], maps:[19,10,24,32,36]},
+  "nmi|nms": {r:"C6–T2", d:"LMN thoracic limbs and UMN pelvic limbs: the lesion is in the cervicothoracic intumescence.",
+    est:["Radiographs of the cervicothoracic junction (C6–T2) in two views.","Also look for Horner’s syndrome and loss of the cutaneous trunci reflex.","Spinal cord and disc: MRI."], maps:[19,9,24,33,37]},
+  "nms|nms": {r:"C1–C5", d:"UMN in all four limbs: the lesion is cranial cervical.",
+    est:["Cervical radiographs in two views, without forcing the neck into flexion.","Neck pain with deficits is a reason to refer.","Spinal cord and disc: MRI."], maps:[19,33,37,26]},
+  "normal|nmi": {r:"L4–S3", d:"Normal thoracic limbs and LMN pelvic limbs: the lesion is in the lumbosacral intumescence.",
+    est:["Segments L4–S3 sit within vertebrae L3–L5 (in most dogs): radiograph that area, not just L6–L7.","Check the perineal reflex and the bladder (Map 15).","If there’s lumbosacral pain, think cauda equina (Map 38)."], maps:[1,8,15,38,24]},
+  "nmi|nmi": {r:"Diffuse neuromuscular", d:"LMN in all four limbs: think nerve, neuromuscular junction or muscle.",
+    est:["Lab work: CK (muscle disease) and AChR antibody titer (myasthenia gravis).","If it’s acute, flaccid and ascending: polyradiculoneuritis, botulism, acute myasthenia or tick paralysis (Module 12)."], maps:[39,40,42]}
+};
+function patientResult(){
+  var html = '', key = P.tor+"|"+P.pel;
+  if(P.trauma==="si") html += '<div class="panel trauma"><h3>Trauma patient</h3><p style="margin:0">Immobilize it on a rigid surface and control pain before any imaging. Take radiographs without rotating the patient.</p></div>';
+  if(P.mental==="si"){
+    html += '<div class="result-hero"><p>Lesion location</p><div class="big">Brain</div><p>Abnormal mentation or cranial nerves: don’t localize to the spinal cord.</p></div>'+
+      '<div class="panel"><h3>What to do now</h3><ul><li>Finish the cranial nerve exam (Map 18).</li><li>This guide focuses on the spinal cord. For vestibular disease, seizures and Horner’s, see the bonus “Beyond the Spinal Cord”.</li></ul></div>'+
+      linksPanel([18,16,21]);
+  } else if(key==="normal|normal"){
+    html += '<div class="result-hero"><p>Result</p><div class="big">No neurologic deficits</div><p>Normal postural reactions and reflexes in all four limbs.</p></div>'+
+      '<div class="panel"><h3>What to consider</h3><ul><li>If it’s lame and painful when you manipulate bones or joints, think ortho (Map 22).</li><li>Watch for “root signature”: a disc herniation compressing a nerve root (C6 or L7) causes painful lameness that looks orthopedic.</li><li>If it only has spinal pain, see Map 31.</li></ul></div>'+linksPanel([22,31,43]);
+  } else if(REG[key]){
+    var R = REG[key], g = P.grado;
+    html += '<div class="result-hero"><p>Lesion location</p><div class="big">'+R.r+'</div><p>'+R.d+'</p></div>';
+    if(g===5) html += '<div class="panel urgent"><h3>Urgent: no deep pain perception (grade 5)</h3><p style="margin:0">Stabilize, control pain, manage the bladder and refer now for imaging and possible surgery. In thoracolumbar disc herniation, the sooner the surgery, the better.</p></div>';
+    html += '<div class="panel"><h3>What to order</h3><ul>'+R.est.map(function(x){return '<li>'+x+'</li>';}).join("")+'</ul></div>';
+    html += '<div class="panel"><h3>What to do (grade '+g+')</h3><ul>'+treat(g)+'</ul></div>';
+    html += '<div class="panel"><h3>Working toward a diagnosis</h3><ul><li>Did it start suddenly or gradually? Is it painful? Is it symmetric? With those three answers, find your presentation on Map 43.</li><li>Differentials for this region: Map 42.</li></ul></div>';
+    html += linksPanel(R.maps.concat([14,27,26]));
+  } else {
+    html += '<div class="result-hero"><p>Result</p><div class="big">Doesn’t fit a single region</div><p>This combination doesn’t match any row in the table.</p></div>'+
+      '<div class="panel"><h3>What to recheck</h3><ul><li>Repeat the reflexes with the animal calm and in lateral recumbency: a tense animal dampens its own reflexes.</li><li>Check for the sciatic trap (increased patellar with reduced flexor).</li><li>It may be a multifocal lesion or a peripheral nerve problem: consider referring.</li></ul></div>'+linksPanel([11,19,21,26]);
+  }
+  html += '<div class="row-btns"><button class="btn btn-main" id="again">Examine another patient</button><button class="btn btn-line" data-go="modulo-7">See the full table</button></div>'+
+    '<p class="legal">Guidance for the exam room. It complements clinical decision-making; it does not replace it.</p>';
+  frame("Result","paciente",true, stepsBar(4,5)+html);
+  document.getElementById("again").addEventListener("click", patient);
+}
+function treat(g){
+  if(g<=2) return '<li>Medical management: strict rest for at least 4 weeks (crate or small space, short leash walks).</li><li>Multimodal analgesia: an NSAID if there’s no contraindication, gabapentinoids for neuropathic pain.</li><li>No routine corticosteroids. Never a corticosteroid with an NSAID.</li><li>Reassess at every recheck: if it gets worse, change the plan.</li>';
+  return '<li>Stabilize and control pain.</li><li>Empty the bladder several times a day (Map 15).</li><li>Refer for imaging and possible surgery'+(g===5?', urgently':'')+'.</li><li>Padded bedding, turn the patient every 4 hours and check deep pain perception every day (Map 28).</li>';
+}
+function linksPanel(ns){
+  var seen = {}, list = ns.filter(function(n){ if(seen[n]||!MAPS[n]) return false; seen[n]=1; return true; });
+  return '<div class="panel"><h3>Maps for this patient</h3><div class="links">'+list.map(function(n){ return '<button data-go="mapa-'+n+'">Map '+n+' · '+esc(MAPS[n].title)+'</button>'; }).join("")+'</div></div>';
+}
+
+/* ---------- Paciente: elegir herramienta ---------- */
+function patientHub(){
+  frame("Patient","paciente",false,
+    '<section><p class="eyebrow">With the patient on the exam table</p><h2 style="font-size:1.5rem;margin-top:4px">What do you need to know?</h2></section>'+
+    '<div class="cards">'+
+      goCard("localizar","pin","Where’s the lesion?","Thoracic limbs, pelvic limbs and gait → region, imaging and plan",true)+
+      goCard("signos","eye","Not sure what’s wrong?","Tell me how it started, whether it’s painful and what you see: I’ll tell you which conditions to consider")+
+    '</div>'+
+    '<p class="legal">Ideally, do both: localize the lesion first, then work out the cause.</p>');
+}
+
+/* ---------- No sé qué tiene: cuéntame lo que ves ---------- */
+var SG = null;
+var EXTRA = [
+  {v:"asim", t:"One side is much worse than the other"},
+  {v:"flacida", t:"Flaccid weakness that started in the hind limbs and is ascending to all four"},
+  {v:"regurg", t:"Regurgitating"},
+  {v:"fiebre", t:"Fever, weight loss or lethargy"},
+  {v:"cuello", t:"Head held low, neck pain or lame on a thoracic limb"},
+  {v:"lumbo", t:"Lumbosacral pain, low tail carriage, trouble getting up or jumping"},
+  {v:"arrastra", t:"Scuffs the hind toes (nails worn on the dorsal surface)"},
+  {v:"dosmot", t:"“Two-engine” gait: long strides behind, short strides in front"}
+];
+function sgSteps(){ return ["especie", SG.especie==="gato"?"tea":null, "trauma", "inicio", "dolor", "extra", SG.especie==="perro"?"perfil":null].filter(Boolean); }
+function signs(){ SG = {i:0, extra:[]}; signsStep(); }
+function signsStep(){
+  var steps = sgSteps(), id = steps[SG.i], n = steps.length, body = '';
+  var head = function(t){ return '<p class="eyebrow">Step '+(SG.i+1)+' of '+n+'</p><h2 class="q-h">'+t+'</h2>'; };
+  if(id==="especie") body = head("What kind of patient?")+opts([{v:"perro",t:"Dog"},{v:"gato",t:"Cat"}],"especie");
+  if(id==="tea") body = head("Are the pelvic limbs cold, with no femoral pulse or pale paw pads?")+'<div class="tip">In a cat that can’t walk on its hind legs, always palpate the femoral pulse before you think spine.</div>'+opts([{v:"si",t:"Yes"},{v:"no",t:"No, it has a pulse and the limbs are warm"},{v:"nose",t:"Haven’t checked yet"}],"tea");
+  if(id==="trauma") body = head("Is this a trauma case?")+opts([{v:"si",t:"Yes (HBC, fall, blow)"},{v:"no",t:"No"}],"trauma");
+  if(id==="inicio") body = head("How did it start?")+'<div class="tip">Onset tells you more than any test.</div>'+opts([
+    {v:"peragudo",t:"Suddenly",s:"Within minutes or hours. Sometimes during play or exercise."},
+    {v:"agudo",t:"Over a few days"},
+    {v:"cronico",t:"Gradually",s:"Over weeks or months, and getting worse."},
+    {v:"ejercicio",t:"Comes on with exercise and improves with rest"}],"inicio");
+  if(id==="dolor") body = head("Is the spine or neck painful?")+'<div class="tip">Palpate the spine from caudal to cranial, at the end of the exam.</div>'+opts([{v:"mucho",t:"Yes, very"},{v:"poco",t:"A little"},{v:"no",t:"Not painful"}],"dolor");
+  if(id==="extra") body = head("What else do you see?")+'<p class="legal">Check everything that applies. If none do, just continue.</p><div class="checks">'+EXTRA.map(function(o){ var on = SG.extra.indexOf(o.v)>=0; return '<button class="check" data-x="'+o.v+'" aria-pressed="'+on+'"><i>'+(on?'✓':'')+'</i><span>'+o.t+'</span></button>'; }).join("")+'</div><button class="btn btn-main btn-block" id="sgNext">Continue</button>';
+  if(id==="perfil") body = head("What kind of dog?")+opts([
+    {v:"condro",t:"Dachshund, French Bulldog, Beagle, Pekingese or Poodle"},
+    {v:"mayor",t:"Large and over 8 years old",s:"German Shepherd, Boxer, Corgi, Bernese Mountain Dog…"},
+    {v:"wob",t:"Doberman or Great Dane"},
+    {v:"trabajo",t:"Large working dog"},
+    {v:"joven",t:"Young"},
+    {v:"otro",t:"Other / not sure"}],"perfil");
+  frame("What could it be?","paciente",true, stepsBar(SG.i,n)+body+(SG.i>0?'<button class="btn btn-line" id="sgBack">← Previous step</button>':''));
+  view.querySelectorAll(".opt").forEach(function(b){ b.addEventListener("click", function(){
+    var k = b.getAttribute("data-k"), v = b.getAttribute("data-v"); SG[k] = v;
+    if(k==="tea" && v==="si") return signsResult("tea");
+    if(k==="trauma" && v==="si") return signsResult("trauma");
+    if(SG.i+1 >= sgSteps().length) return signsResult();
+    SG.i++; signsStep();
+  }); });
+  view.querySelectorAll(".check").forEach(function(b){ b.addEventListener("click", function(){
+    var x = b.getAttribute("data-x"), i = SG.extra.indexOf(x); if(i>=0) SG.extra.splice(i,1); else SG.extra.push(x);
+    var on = i<0; b.setAttribute("aria-pressed", on); b.querySelector("i").textContent = on ? "✓" : "";
+  }); });
+  var nx = document.getElementById("sgNext"); if(nx) nx.addEventListener("click", function(){ if(SG.i+1 >= sgSteps().length) return signsResult(); SG.i++; signsStep(); });
+  var bk = document.getElementById("sgBack"); if(bk) bk.addEventListener("click", function(){ SG.i--; signsStep(); });
+}
+/* Reglas sacadas del Módulo 11 y de la tabla del Módulo 12 (fuente: el PDF) */
+var DX = [
+  {name:"Type I thoracolumbar disc herniation (IVDD)", map:32, pedir:"MRI or CT. Radiographs only rule out other causes.", hacer:"Grades 1–2: medical management. Grades 3–5: surgery. No deep pain perception: it’s an emergency.",
+   f:function(S,a){ a(S.inicio==="agudo",3,"Started over a few days"); a(S.inicio==="peragudo",1,"Started suddenly"); a(S.dolor==="mucho",2,"Very painful"); a(S.dolor==="poco",1,"Painful"); a(S.perfil==="condro",3,"Chondrodystrophic breed"); a(S.has("asim"),-1); a(S.has("cuello"),-2); a(S.dolor==="no",-2); }},
+  {name:"Cervical disc herniation", map:33, pedir:"Localize first; for the spinal cord and disc, MRI (Module 8).", hacer:"Analgesia and rest if there’s only pain. If the pain doesn’t resolve, recurs or there are deficits: surgery.",
+   f:function(S,a){ a(S.has("cuello"),5,"Head held low, neck pain or thoracic limb lameness (root signature)"); a(S.dolor==="mucho",2,"Very painful"); a(S.dolor==="poco",1,"Painful"); a(S.perfil==="condro",1,"Chondrodystrophic breed"); a(S.inicio==="agudo",1,"Started over a few days"); }},
+  {name:"Fibrocartilaginous embolism (FCE)", map:34, pedir:"MRI: it’s the one that shows it, and it rules out disc herniation.", hacer:"No specific treatment: supportive care and physical rehabilitation. Most (≈80%) make a functional recovery; improvement usually starts within 1 to 2 weeks.",
+   f:function(S,a){ a(S.inicio==="peragudo",4,"Started suddenly"); a(S.dolor==="no",2,"Not painful (the pain goes away quickly)"); a(S.dolor==="poco",1,"Mildly painful"); a(S.dolor==="mucho",-2); a(S.has("asim"),3,"Asymmetric"); a(/mayor|wob|trabajo/.test(S.perfil||""),1,"Medium or large dog"); a(S.perfil==="condro",-1); }, nota:"Counts in favor if the signs haven’t progressed after 24 h."},
+  {name:"Discospondylitis", map:35, pedir:"Radiographs (endplate lysis; it can take 2 to 4 weeks to show), blood culture, urine culture and Brucella canis serology (it’s zoonotic).", hacer:"A long course of antibiotics based on culture, plus analgesia.",
+   f:function(S,a){ a(S.has("fiebre"),4,"Fever, weight loss or lethargy"); a(S.dolor==="mucho",2,"Very painful"); a(S.dolor==="poco",1,"Painful"); a(/mayor|wob|trabajo/.test(S.perfil||""),1,"Large dog"); }},
+  {name:"Degenerative myelopathy", map:36, pedir:"It’s a diagnosis of exclusion: MRI with no compression that explains the signs + SOD1 test (a positive result doesn’t confirm it).", hacer:"No treatment stops it: physical rehabilitation and controlled exercise.",
+   f:function(S,a){ a(S.inicio==="cronico",3,"Started gradually and getting worse"); a(S.dolor==="no",3,"Not painful"); a(S.dolor==="mucho",-3); a(S.has("arrastra"),2,"Scuffs the hind toes"); a(S.perfil==="mayor",3,"Large dog over 8 years old"); }},
+  {name:"Type II disc herniation (protrusion)", map:32, pedir:"MRI: it tells it apart from degenerative myelopathy and from a tumor.", hacer:"It gets mistaken for degenerative myelopathy: don’t decide without imaging.",
+   f:function(S,a){ a(S.inicio==="cronico",3,"Started gradually and getting worse"); a(S.perfil==="mayor",2,"Large, older dog"); a(S.perfil==="trabajo",1,"Large dog"); a(S.dolor!=="mucho",1,"Little or no pain"); }},
+  {name:"Cervical spondylomyelopathy (wobbler syndrome)", map:37, pedir:"MRI (it lets you see the compression in dynamic positions).", hacer:"Medical (rest, a harness instead of a neck collar, analgesia) or surgical, depending on the case.",
+   f:function(S,a){ a(S.has("dosmot"),5,"Two-engine gait"); a(S.perfil==="wob",4,"Doberman or Great Dane"); a(S.inicio==="cronico",2,"Chronic and progressive"); a(S.has("cuello"),1,"Cervical signs"); }},
+  {name:"Lumbosacral stenosis (cauda equina)", map:38, pedir:"MRI or CT.", hacer:"Rest, NSAIDs and weight loss. If the pain persists or there are deficits: surgery.",
+   f:function(S,a){ a(S.has("lumbo"),5,"Lumbosacral pain, low tail carriage or trouble getting up"); a(S.perfil==="trabajo",2,"Large working dog"); a(S.perfil==="mayor",1,"Large dog"); a(S.inicio==="cronico",1,"Chronic"); a(S.dolor!=="no",1,"Painful"); }},
+  {name:"Polyradiculoneuritis (and other acute flaccid paralyses)", map:39, pedir:"Also consider botulism (with cranial nerve signs), acute myasthenia and tick paralysis.", hacer:"Intensive supportive care and close monitoring of breathing: it may need ventilation.",
+   f:function(S,a){ a(S.has("flacida"),6,"Ascending flaccid weakness"); a(S.inicio==="agudo",2,"Started over a few days"); a(S.inicio==="peragudo",1); }},
+  {name:"Myasthenia gravis", map:40, pedir:"AChR antibody titer and chest radiographs (megaesophagus, thymoma).", hacer:"Pyridostigmine and upright feeding (Bailey chair). The biggest risk is aspiration pneumonia.",
+   f:function(S,a){ a(S.inicio==="ejercicio",6,"Worse with exercise, better with rest"); a(S.has("regurg"),4,"Regurgitating (megaesophagus)"); }},
+  {name:"Steroid-responsive meningitis-arteritis (SRMA)", map:31, pedir:"Pain that doesn’t respond to analgesia, fever or weight loss: order imaging and lab work.", hacer:"It’s a cause of spinal pain in young dogs: see Map 31.",
+   f:function(S,a){ var ok = S.has("fiebre") && (S.has("cuello") || S.dolor!=="no"); a(ok,2,"Fever with pain"); a(ok && S.has("cuello"),2,"Neck pain"); a(ok && S.perfil==="joven",2,"Young dog"); }},
+  {name:"Neoplasia", map:42, pedir:"MRI (it shows tumors).", hacer:"Think of it mainly in older animals with a chronic, progressive course.",
+   f:function(S,a){ a(S.inicio==="cronico",2,"Chronic and progressive"); a(S.inicio==="cronico" && S.dolor!=="no",1,"Painful"); a(S.perfil==="mayor",1,"Older animal"); }}
+];
+function signsResult(special){
+  var html = '';
+  if(special==="tea"){
+    html = '<div class="result-hero"><p>Think first of</p><div class="big">Aortic thromboembolism</div><p>Cold, pulseless or pale pelvic limbs: this isn’t a spinal case.</p></div>'+
+      '<div class="panel urgent"><h3>This is an emergency</h3><ul><li>Strong analgesia and oxygen.</li><li>Cardiac workup (there’s almost always underlying hypertrophic cardiomyopathy) and antithrombotic treatment.</li></ul></div>'+linksPanel([41,20]);
+  } else if(special==="trauma"){
+    html = '<div class="result-hero"><p>Trauma patient</p><div class="big">Patient first</div><p>Up to 83% of animals with vertebral trauma have concurrent injuries.</p></div>'+
+      '<div class="panel trauma"><h3>On arrival</h3><ol style="margin:0;padding-left:1.3em;display:grid;gap:4px"><li>Stabilize: airway, breathing, circulation, shock and bleeding.</li><li>Immobilize on a rigid surface. Don’t make it walk, and don’t flex the neck or spine.</li><li>Analgesia with an opioid.</li><li>Exam without moving the spine: mentation, posture (Schiff-Sherrington?), reflexes, cutaneous trunci, perineal and deep pain perception.</li><li>Imaging without rotating the patient. If there are deficits and the radiographs are normal, order CT.</li></ol></div>'+
+      '<div class="panel"><h3>Stable or unstable?</h3><p style="margin:0">Two or more damaged compartments = unstable, almost always surgical. Until you know, treat it as unstable.</p></div>'+
+      '<button class="btn btn-main btn-block" data-go="localizar">Localize the lesion (without making it walk)</button>'+linksPanel([29,30,23]);
+  } else {
+    var S = {inicio:SG.inicio, dolor:SG.dolor, perfil:SG.perfil, has:function(x){ return SG.extra.indexOf(x)>=0; }};
+    var ranked = DX.map(function(d){ var sc = 0, why = []; d.f(S, function(c,p,r){ if(c){ sc += p; if(p>0 && r) why.push(r); } }); return {d:d, sc:sc, why:why}; })
+      .filter(function(x){ return x.sc >= 3; }).sort(function(a,b){ return b.sc-a.sc; }).slice(0,3);
+    if(SG.tea==="nose") html += '<div class="panel urgent"><h3>First things first: palpate the femoral pulse</h3><p style="margin:0">A cat with no pulse, cold limbs and severe pain has aortic thromboembolism, not a spinal problem (Map 41).</p></div>';
+    if(!ranked.length){
+      html += '<div class="result-hero"><p>Result</p><div class="big">No clear presentation</div><p>With this information, no single cause stands out.</p></div>'+
+        '<div class="panel"><h3>What to do</h3><ul><li>Localize the lesion with the guided exam: the region narrows the list a lot.</li><li>Review the “acute or chronic · painful or non-painful” table (Map 43).</li></ul></div>';
+    } else {
+      var top = ranked[0].sc;
+      html += '<section><p class="eyebrow">Based on what you told me</p><h2 style="font-size:1.4rem;margin-top:4px">Conditions to consider</h2></section>';
+      ranked.forEach(function(x,i){
+        html += '<article class="dx"><span class="rank">'+(i===0?'Most likely':'Also consider')+'</span><h3>'+esc(x.d.name)+'</h3>'+
+          '<div class="meter" aria-hidden="true"><i style="width:'+Math.round(x.sc/top*100)+'%"></i></div>'+
+          '<div><span class="why">Why:</span><ul>'+x.why.map(function(w){ return '<li>'+esc(w)+'</li>'; }).join("")+'</ul></div>'+
+          (x.d.nota?'<p class="legal" style="margin:0">'+esc(x.d.nota)+'</p>':'')+
+          '<p style="margin:0"><b>What to order:</b> '+esc(x.d.pedir)+'</p><p style="margin:0"><b>What to do:</b> '+esc(x.d.hacer)+'</p>'+
+          '<button class="btn btn-soft" data-go="mapa-'+x.d.map+'">See Map '+x.d.map+'</button></article>';
+      });
+    }
+    html += '<button class="btn btn-main btn-block" data-go="localizar">Localize the lesion with the guided exam</button>'+
+      '<div class="panel"><h3>Don’t forget</h3><ul><li>Don’t think only of disc herniation in every patient that can’t walk.</li><li>No deep pain perception means urgent referral.</li></ul></div>';
+  }
+  html += '<div class="row-btns"><button class="btn btn-line" id="sgAgain">Start over</button></div><p class="legal">Guidance for thinking through the case. It complements clinical decision-making; it does not replace it.</p>';
+  frame("What could it be?","paciente",true,html);
+  document.getElementById("sgAgain").addEventListener("click", signs);
+}
+
+/* ---------- Sumar a tu consultorio ---------- */
+function shop(){
+  var cfg = PRODS[region()] || {productos:[]};
+  if(cfg.v2) return shopV2(cfg);
+  var html = '<section><p class="eyebrow">For your practice or your hospital</p><h2 style="font-size:1.5rem;margin-top:4px">Unlock more Bibles</h2><p class="legal" style="margin-top:6px">Each Bible is sold separately and arrives in your inbox as a PDF. Since you already have the app, you get a special price.</p></section>';
+  if(cfg.cupon) html += '<div class="coupon"><span class="eyebrow">Your discount code</span><span class="code" id="cpn">'+esc(cfg.cupon)+'</span><p class="legal" style="margin:0">'+esc(cfg.cupon_texto||"Paste it into the “discount code” field at checkout.")+'</p><button class="btn btn-soft" id="cpBtn">Copy the code</button></div>';
+  cfg.productos.forEach(function(p){
+    var has = !!p.link;
+    html += '<article class="prod"><div class="cover'+(p.img?' has-img':'')+'">'+(p.img?'<img src="'+esc(p.img)+'" alt="">':'<span>'+esc(p.tapa||p.nombre)+'</span><span style="opacity:.75">'+IC.lock.replace('<svg ','<svg width="22" height="22" ')+'</span>')+'</div>'+
+      '<div><span class="chip">PDF · sold separately</span><h3 style="margin-top:6px">'+esc(p.nombre)+'</h3><p>'+esc(p.logro)+'</p>'+(p.precio?'<div class="price">'+esc(p.precio)+'</div>':'')+
+      '<a class="btn btn-main" '+(has?'href="'+esc(p.link)+'" target="_blank" rel="noopener"':'aria-disabled="true"')+'>'+(has?'Unlock':'Coming soon')+'</a>'+
+      (has?'<p style="font-size:.8rem;margin-top:6px">Takes you to a separate checkout page. Arrives in your inbox as a PDF.</p>':'')+'</div></article>';
+  });
+  frame("Add more","sumar",false,html);
+  var b = document.getElementById("cpBtn");
+  if(b) b.addEventListener("click", function(){
+    var t = cfg.cupon, done = function(){ b.textContent = "Copied ✓"; };
+    var sel = function(){ var r = document.createRange(); r.selectNodeContents(document.getElementById("cpn")); var s = getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent = "Code selected: copy it"; };
+    try{ navigator.clipboard.writeText(t).then(done, sel); }catch(e){ sel(); }
+  });
+}
+
+/* ---------- Incentivos (02/12/2026): premio del juego y ofertas de los viernes, sin cupones ---------- */
+// EE. UU.: el viernes se cuenta en hora del Este (America/New_York), con horario de verano incluido.
+function etOff(t){ try{ var p={}; new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",hourCycle:"h23",year:"numeric",month:"numeric",day:"numeric",hour:"numeric",minute:"numeric",second:"numeric"}).formatToParts(new Date(t)).forEach(function(x){p[x.type]=+x.value;});
+  return t - Date.UTC(p.year,p.month-1,p.day,p.hour%24,p.minute,p.second) + (t%1000); }catch(e){ return 5*3600e3; } }
+var AR_MS = etOff(Date.now()), SEMANA = 7*864e5, REF_VIERNES = Date.UTC(2026,11,4,5);   // viernes 4/12/2026 00:00 hora del Este = «take it all»
+function arHoy(){ return new Date(Date.now()-AR_MS); }
+function esViernes(){ var t = sget("bn_test_viernes"); if(t) return true; return arHoy().getUTCDay()===5 && Date.now()>=REF_VIERNES; }
+function tipoViernes(){ var t = sget("bn_test_viernes"); if(t) return t; return Math.floor((Date.now()-REF_VIERNES)/SEMANA)%2===0 ? "todo" : "raspa"; }
+function finViernes(){ var d = arHoy(); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()+1) + AR_MS; }
+function fechaAR(){ var d = arHoy(); return d.getUTCFullYear()+"-"+(d.getUTCMonth()+1)+"-"+d.getUTCDate(); }
+function premioCard(cfg){
+  if(!cfg.premio) return "";
+  return '<div class="deal" style="background:linear-gradient(135deg,#1E9A5B,#12305A)"><b>🏆 Your prize for passing the quiz</b>'+
+    '<p>'+esc(cfg.premio_texto)+'</p><a class="btn btn-main" style="background:#fff;color:#12305A" href="'+esc(cfg.premio)+'" target="_blank" rel="noopener">Claim my prize →</a></div>';
+}
+function todoCard(cfg){
+  return '<div class="deal" role="timer"><b>🖤 Black Friday: get it all</b><div class="clock" id="clkV"></div>'+
+    '<p>'+esc(cfg.todo_texto)+'</p><a class="btn btn-main" style="background:#fff;color:#12305A" href="'+esc(cfg.todo)+'" target="_blank" rel="noopener">Get it all →</a>'+
+    '<p style="font-size:.78rem;opacity:.85;margin-top:6px">Today only (Friday), until 11:59 PM Eastern Time (ET). Tomorrow it goes back to the regular price.</p></div>';
+}
+function raspaCard(){
+  return '<div class="deal" role="timer"><b>🎟️ Scratch-and-win Friday</b><div class="clock" id="clkV"></div><p>Scratch with your finger to reveal today’s prize.</p>'+
+    '<div id="raspa" style="position:relative;height:150px;border-radius:14px;overflow:hidden;background:#fff;color:#12305A;display:grid;place-items:center;text-align:center;padding:12px;touch-action:none">'+
+    '<div id="raspaIn"></div><canvas id="raspaCv" style="position:absolute;inset:0;width:100%;height:100%"></canvas></div>'+
+    '<p style="font-size:.78rem;opacity:.85;margin-top:6px">Today only (Friday), until 11:59 PM Eastern Time (ET).</p></div>';
+}
+function armarRaspa(cfg){
+  var cv = document.getElementById("raspaCv"); if(!cv) return;
+  var k = "bn_raspa_"+fechaAR(), pr = sget(k);
+  if(!pr){ pr = Math.random() < 0.6 ? "premio" : "todo"; sset(k, pr); }
+  var txt = pr==="premio" ? cfg.premio_texto : cfg.todo_texto, link = pr==="premio" ? cfg.premio : cfg.todo;
+  document.getElementById("raspaIn").innerHTML = '<div><b style="font-size:1.05rem">🎉 You won!</b><p style="margin:6px 0 10px;font-size:.88rem">'+esc(txt)+'</p>'+
+    '<a class="btn btn-main" href="'+esc(link)+'" target="_blank" rel="noopener">Use my prize →</a></div>';
+  if(sget(k+"_ok")){ cv.remove(); return; }
+  var r = cv.getBoundingClientRect(); cv.width = r.width; cv.height = r.height;
+  var c = cv.getContext("2d"); c.fillStyle = "#B8C2D6"; c.fillRect(0,0,cv.width,cv.height);
+  c.fillStyle = "#12305A"; c.font = "700 18px sans-serif"; c.textAlign = "center"; c.fillText("SCRATCH HERE 👆", cv.width/2, cv.height/2+6);
+  c.globalCompositeOperation = "destination-out"; var on = false, n = 0;
+  function at(e){ var b = cv.getBoundingClientRect(), p = e.touches ? e.touches[0] : e; c.beginPath(); c.arc(p.clientX-b.left, p.clientY-b.top, 22, 0, 7); c.fill();
+    if(++n > 45){ sset(k+"_ok","1"); cv.style.transition = "opacity .4s"; cv.style.opacity = 0; setTimeout(function(){ cv.remove(); }, 450); } }
+  cv.addEventListener("pointerdown", function(e){ on = true; at(e); }); cv.addEventListener("pointermove", function(e){ if(on) at(e); });
+  window.addEventListener("pointerup", function(){ on = false; });
+}
+var viernesTimer = null;
+function relojViernes(){
+  var el = document.getElementById("clkV"); if(!el) return; var fin = finViernes();
+  if(viernesTimer) clearInterval(viernesTimer);
+  var tick = function(){ var s = Math.max(0, Math.floor((fin-Date.now())/1000)); if(!s){ clearInterval(viernesTimer); return render(); }
+    var h=Math.floor(s/3600), m=Math.floor(s%3600/60), x=s%60;
+    el.innerHTML = [[h,"hrs"],[m,"min"],[x,"sec"]].map(function(a){ return '<span>'+(a[0]<10?"0":"")+a[0]+'<small>'+a[1]+'</small></span>'; }).join(""); };
+  tick(); viernesTimer = setInterval(function(){ if(!document.getElementById("clkV")){ clearInterval(viernesTimer); return; } tick(); }, 1000);
+}
+function incentivos(cfg){
+  var h = "";
+  if(esViernes() && cfg.todo) h += tipoViernes()==="raspa" ? raspaCard() : todoCard(cfg);
+  if(sget("bn_premio")) h += premioCard(cfg);
+  return h;
+}
+function activarIncentivos(cfg){ relojViernes(); armarRaspa(cfg); }
+
+var shopTimer = null;
+function shopV2(cfg){
+  var fin = cfg.oferta_hasta ? new Date(cfg.oferta_hasta).getTime() : 0, vigente = !fin || Date.now() < fin;
+  var html = '<section><p class="eyebrow">Only for App customers</p><h2 style="font-size:1.5rem;margin-top:4px">Unlock more Bibles</h2><p class="legal" style="margin-top:6px">You already have the Neurology Bible. Add the ones you’re missing for your practice: each one arrives in your inbox as a PDF.</p></section>';
+  if(fin && vigente) html += '<div class="deal" role="timer"><b>🔥 Your customer price ends in</b><div class="clock" id="clk"></div><p>'+esc(cfg.oferta_texto||"")+'</p></div>';
+  else if(cfg.oferta_titulo) html += '<div class="deal"><b>'+esc(cfg.oferta_titulo)+'</b><p>'+esc(cfg.oferta_texto||"")+'</p></div>';
+  html += incentivos(cfg);
+  if(!sget("bn_premio") && cfg.premio) html += '<button class="card-go" data-go="prueba" style="width:100%;text-align:left"><span class="ic">'+IC.quiz+'</span><span><strong>🏆 Win a prize</strong><span>Score 12 or more on “Test yourself” and unlock the 3-Bible Pack at a prize price</span></span>'+CHEV+'</button>';
+  cfg.productos.forEach(function(p){
+    var mine = p.clave && (p.clave==="pack" ? owns("orto") && owns("endo") : p.clave==="pack3" ? owns("orto") && owns("endo") && owns("cardio") : owns(p.clave));
+    if(mine){
+      html += '<article class="offer"><div class="pic"><img src="'+esc(p.img)+'" alt="'+esc(p.nombre)+'" loading="lazy"></div>'+
+        '<div class="in"><span class="chip" style="justify-self:start">Already yours ✓</span><h3>'+esc(p.nombre)+'</h3>'+
+        '<a class="btn btn-soft" data-go="'+(LIBROS[p.clave] && hasBook(p.clave) ? 'libro-'+p.clave : 'compras')+'">'+(LIBROS[p.clave] && hasBook(p.clave) ? 'Open in the App →' : 'Open in My purchases →')+'</a></div></article>';
+      return;
+    }
+    var has = !!p.link && vigente;
+    html += '<article class="offer'+(p.destacado?' hot':'')+'"><div class="pic"><img src="'+esc(p.img)+'" alt="'+esc(p.nombre)+'" loading="lazy">'+
+      (vigente && p.rib?'<span class="rib">'+esc(p.rib)+'</span>':'')+(p.destacado?'<span class="tag">'+esc(p.destacado)+'</span>':'')+'</div>'+
+      '<div class="in"><span class="chip" style="justify-self:start">PDF · sold separately</span><h3>'+esc(p.nombre)+'</h3><p class="logro">'+esc(p.logro)+'</p>'+
+      (p.ahora && vigente?'<div class="pr"><span class="now">'+esc(p.ahora)+'</span>'+(p.antes?'<span class="was">'+esc(p.antes)+'</span>':'')+'</div>'+(p.ahorro?'<div class="save">'+esc(p.ahorro)+'</div>':''):'')+
+      '<a class="btn btn-main" '+(has?'href="'+esc(p.link)+'" target="_blank" rel="noopener"':'aria-disabled="true"')+'>'+(has?'See my customer price →':(p.link?'Offer ended':'Coming soon'))+'</a>'+
+      (has?'<p class="fine">Shows your customer price on a separate checkout page · Arrives in your inbox and stays in “My purchases”</p>':'')+'</div></article>';
+  });
+  html += '<button class="btn btn-line btn-block" data-go="compras">Already bought? See My purchases</button>';
+  frame("Add more","sumar",false,html);
+  activarIncentivos(cfg);
+  if(shopTimer) clearInterval(shopTimer);
+  var el = document.getElementById("clk");
+  if(el){
+    var tick = function(){ var s = Math.max(0, Math.floor((fin-Date.now())/1000)); if(!s){ clearInterval(shopTimer); return shop(); }
+      var d=Math.floor(s/86400), h=Math.floor(s%86400/3600), m=Math.floor(s%3600/60), x=s%60;
+      el.innerHTML = [[d,"days"],[h,"hrs"],[m,"min"],[x,"sec"]].map(function(a){ return '<span>'+(a[0]<10?"0":"")+a[0]+'<small>'+a[1]+'</small></span>'; }).join(""); };
+    tick(); shopTimer = setInterval(function(){ if(location.hash!=="#sumar"){ clearInterval(shopTimer); return; } tick(); }, 1000);
+  }
+}
+
+/* ---------- Biblias extra dentro de la App (contenido cifrado, se abre con el código de compra) ---------- */
+var BOOKS = {}, CURBOOK = null;
+function hasBook(k){ return OWNED.some(function(x){ return x.k===k && x.w; }); }
+function bookCards(){
+  return Object.keys(LIBROS).map(function(k){
+    var L = LIBROS[k];
+    return hasBook(k) ? goCard("libro-"+k,"book",esc(L.titulo),L.tomos.length+" "+L.up+(L.nmapas?" · "+L.nmapas+" maps":"")+(L.ncasos?" · cases":""),true)
+                      : goCard("libro-"+k,"lock",esc(L.titulo)+" 🔒","See what’s inside and add it to your App");
+  }).join("");
+}
+function b64u8(s){ return Uint8Array.from(atob(s), function(ch){ return ch.charCodeAt(0); }); }
+function loadBook(k){
+  if(BOOKS[k]) return Promise.resolve(BOOKS[k]);
+  var it = OWNED.filter(function(x){ return x.k===k && x.w; })[0];
+  if(!it || !LIBROS[k]) return Promise.reject("lock");
+  return crypto.subtle.digest("SHA-256", new TextEncoder().encode("bn-libro:"+it.c))
+    .then(function(kc){ return crypto.subtle.importKey("raw", kc, "AES-GCM", false, ["decrypt"]); })
+    .then(function(key){ var w = b64u8(it.w); return crypto.subtle.decrypt({name:"AES-GCM", iv:w.slice(0,12)}, key, w.slice(12)); })
+    .then(function(K){ return Promise.all([crypto.subtle.importKey("raw", K, "AES-GCM", false, ["decrypt"]), fetch(LIBROS[k].file).then(function(r){ if(!r.ok) throw 0; return r.arrayBuffer(); })]); })
+    .then(function(a){ var b = new Uint8Array(a[1]); return crypto.subtle.decrypt({name:"AES-GCM", iv:b.slice(0,12)}, a[0], b.slice(12)); })
+    .then(function(pl){ var d = JSON.parse(new TextDecoder().decode(pl)); BOOKS[k] = d; return d; });
+}
+function withBook(k, fn){
+  var L = LIBROS[k]; if(!L) return home();
+  if(!OWNED.some(function(x){ return x.k===k && x.w; })) return bookLocked(k);
+  if(BOOKS[k]){ CURBOOK = BOOKS[k]; return fn(BOOKS[k]); }
+  frame(L.titulo,"estudiar",true,'<div class="panel"><p style="margin:0">Opening your '+esc(L.titulo)+'…</p></div>');
+  loadBook(k).then(function(d){ CURBOOK = d; fn(d); }, function(){
+    frame(L.titulo,"estudiar",true,'<div class="panel"><p style="margin:0">We couldn’t open it. Check your internet connection and try again (the first time it needs a connection; after that it works offline).</p><button class="btn btn-main" data-go="libro-'+k+'">Try again</button></div>');
+  });
+}
+function bookStats(L){
+  return '<div class="bstats"><span><b>'+L.tomos.length+'</b> '+L.up+'</span><span><b>'+L.ncaps+'</b> '+(L.ct||'chapters')+'</span>'+(L.nmapas?'<span><b>'+L.nmapas+'</b> maps</span>':'')+(L.nesq?'<span><b>'+L.nesq+'</b> step-by-step decision trees</span>':'')+(L.ncasos?'<span><b>'+L.ncasos+'</b> cases</span>':'')+'</div>';
+}
+function bookHead(L, eyebrow){
+  return '<section class="bhead">'+(L.tapa?'<img src="'+esc(L.tapa)+'" alt="">':'<div class="bcover"><span>'+esc(L.titulo)+'</span></div>')+'<div><p class="eyebrow">'+eyebrow+'</p><h2>'+esc(L.titulo)+'</h2><p class="legal">'+esc(L.bajada)+'</p></div></section>'+bookStats(L);
+}
+function bookLocked(k){
+  var L = LIBROS[k], p = ((PRODS[region()]||{}).productos||[]).filter(function(x){ return x.clave===k && x.link; })[0];
+  var html = bookHead(L, "🔒 Not in your library yet");
+  if(p) html += '<a class="btn btn-main btn-block" href="'+esc(p.link)+'" target="_blank" rel="noopener">Unlock it at my customer price →</a>';
+  html += '<h3 class="sec-title">What’s inside</h3>';
+  L.tomos.forEach(function(t){ html += '<h3 class="part-h">'+L.u+' '+t.n+' · '+esc(t.title)+'</h3><ul class="lock-list">'+t.caps.map(function(c){ return '<li>'+esc(c)+'</li>'; }).join("")+'</ul>'; });
+  html += '<button class="btn btn-line btn-block" data-go="compras">Already bought it? Add it with your code</button>';
+  frame(L.titulo,"estudiar",true,html);
+}
+function bRead(k){ try{ var l = JSON.parse(sget("bn_lib_"+k)||"[]"); return Array.isArray(l) ? l : []; }catch(e){ return []; } }
+function bFind(d, t, c){ for(var i=0;i<d.tomos.length;i++) if(d.tomos[i].n===t) for(var j=0;j<d.tomos[i].caps.length;j++) if(d.tomos[i].caps[j].n===c) return {tomo:d.tomos[i], cap:d.tomos[i].caps[j]}; return null; }
+function bFlat(d){ var a = []; d.tomos.forEach(function(t){ t.caps.forEach(function(c){ a.push({t:t.n, c:c.n, cap:c, tomo:t}); }); }); return a; }
+function bookHome(k, d){
+  var L = LIBROS[k], read = bRead(k), last = sget("bn_lib_last_"+k);
+  var html = bookHead(L, "Your library · "+read.length+" of "+L.ncaps+" read");
+  html += '<div style="display:grid;gap:8px"><label for="bq">Search '+esc(L.titulo)+'</label><input type="search" id="bq" placeholder="Type a topic, a sign or a test…"></div><div class="results" id="bres"></div>';
+  if(last){ var lp = last.split("-"), lf = bFind(d, +lp[0], +lp[1]); if(lf) html += goCard("libro-"+k+"-"+last,"book","Pick up where you left off",L.u+" "+lf.tomo.n+" · "+esc(lf.cap.title),true); }
+  var mk = Object.keys(d.mapas).map(Number).sort(function(a,b){ return a-b; });
+  if(mk.length){
+    html += '<h3 class="sec-title">The maps</h3><div class="grid">'+mk.map(function(n){ var mp = d.mapas[n]; return '<button class="thumb" data-go="libro-'+k+'-mapa-'+n+'">'+(mp.img?'<img loading="lazy" src="'+mp.img+'" alt="">':'')+'<span><em>Map '+n+'</em>'+esc(mp.title)+'</span></button>'; }).join("")+'</div>';
+  }
+  d.tomos.forEach(function(t){
+    html += '<h3 class="part-h">'+L.u+' '+t.n+' · '+esc(t.title)+'</h3><div class="mod-list">';
+    t.caps.forEach(function(c){
+      var id = t.n+"-"+c.n, done = read.indexOf(id) >= 0, tags = [];
+      if(c.maps.length) tags.push(c.maps.length+" map"+(c.maps.length>1?"s":""));
+      if(c.esq) tags.push(c.esq===1?"decision tree":c.esq+" decision trees");
+      if(c.casos) tags.push(c.casos+" case"+(c.casos>1?"s":""));
+      if(done) tags.push("read");
+      html += '<button class="mod'+(done?' done':'')+'" data-go="libro-'+k+'-'+id+'"><span class="num">'+c.n+'</span><span>'+esc(c.title)+(tags.length?'<small>'+tags.join(" · ")+'</small>':'')+'</span>'+CHEV+'</button>';
+    });
+    html += '</div>';
+  });
+  html += '<a class="card-go" href="'+esc(d.pdf)+'" target="_blank" rel="noopener"><span class="ic">'+IC.book+'</span><span><strong>Download the PDFs</strong><span>'+esc(L.pdftxt||'Ready to print')+'</span></span>'+CHEV+'</a>';
+  frame(L.titulo,"estudiar",true,html);
+  var q = document.getElementById("bq"), out = document.getElementById("bres"), flat = bFlat(d);
+  q.addEventListener("input", function(){
+    var v = fold(q.value.trim()); if(v.length < 3){ out.innerHTML = ""; return; }
+    var hits = flat.filter(function(x){ return fold(x.cap.title+" "+x.cap.text).indexOf(v) >= 0; }).slice(0,8);
+    out.innerHTML = hits.length ? hits.map(function(x){
+      var tx = x.cap.text, i = fold(tx).indexOf(v), sn = i >= 0 ? "…"+tx.slice(Math.max(0,i-50), i+80)+"…" : "";
+      return '<button class="res" data-go="libro-'+k+'-'+x.t+'-'+x.c+'"><strong>'+L.u+' '+x.t+' · '+esc(x.cap.title)+'</strong><span>'+esc(sn)+'</span></button>';
+    }).join("") : '<p class="legal">We didn’t find “'+esc(q.value)+'” in this material.</p>';
+  });
+}
+function bMapBlock(k, mp){
+  return '<article class="mapcard">'+(mp.img?'<button class="imgbtn" data-bzoom="'+mp.n+'" aria-label="Enlarge Map '+mp.n+'"><img loading="lazy" src="'+mp.img+'" alt="Map '+mp.n+': '+esc(mp.title)+'"><span class="zoomhint">Tap to zoom</span></button>':'')+
+    '<div class="body"><p class="eyebrow">Map '+mp.n+'</p><h3>'+esc(mp.title)+'</h3>'+
+    (mp.mirar?'<p class="kv" style="margin:0"><b>What to look for:</b> '+mp.mirar+'</p>':'')+
+    (mp.dibujo?'<p class="legal" style="margin:0"><b>About the illustration:</b> '+mp.dibujo+'</p>':'')+(mp.extra||'')+
+    (mp.error?'<div class="err-box"><b>Common mistake:</b> '+mp.error+'</div>':'')+'</div></article>';
+}
+function bookCap(k, d, t, c){
+  var f = bFind(d, t, c); if(!f) return bookHome(k, d);
+  var id = t+"-"+c, read = bRead(k), done = read.indexOf(id) >= 0, flat = bFlat(d), i = -1;
+  flat.forEach(function(x, j){ if(x.t===t && x.c===c) i = j; });
+  var next = flat[i+1], prev = flat[i-1];
+  sset("bn_lib_last_"+k, id);
+  var body = f.cap.html.replace(/<div data-map="(\d+)"><\/div>/g, function(_, n){ return d.mapas[n] ? bMapBlock(k, d.mapas[n]) : ""; });
+  var html = '<section><p class="eyebrow">'+esc(LIBROS[k].titulo)+' · '+LIBROS[k].u+' '+t+'</p><h2 style="font-size:1.5rem;margin-top:4px">'+esc(f.cap.title)+'</h2><p class="legal" style="margin-top:4px">'+LIBROS[k].u+' '+t+' · '+esc(f.tomo.title)+'</p></section>'+
+    '<div class="prose">'+body+'</div>'+
+    '<div class="row-btns"><button class="btn '+(done?'btn-line':'btn-main')+'" id="bMark">'+(done?'Read ✓ (tap to unmark)':'Mark as read')+'</button>'+
+    (next?'<button class="btn btn-soft" data-go="libro-'+k+'-'+next.t+'-'+next.c+'">Next: '+esc(next.cap.title)+' →</button>':'<button class="btn btn-soft" data-go="libro-'+k+'">Back to contents</button>')+'</div>'+
+    (prev?'<button class="btn btn-line" data-go="libro-'+k+'-'+prev.t+'-'+prev.c+'">← '+esc(prev.cap.title)+'</button>':'')+
+    '<button class="btn btn-line" data-go="libro-'+k+'">Back to contents</button>';
+  frame(LIBROS[k].u+" "+t+" · "+c,"estudiar",true,html);
+  document.getElementById("bMark").addEventListener("click", function(){
+    var r = bRead(k), j = r.indexOf(id); if(j>=0) r.splice(j,1); else r.push(id);
+    sset("bn_lib_"+k, JSON.stringify(r)); var y = window.scrollY; bookCap(k, d, t, c); window.scrollTo(0,y);
+  });
+}
+function bookMap(k, d, n){
+  var mp = d.mapas[n]; if(!mp) return bookHome(k, d);
+  var mk = Object.keys(d.mapas).map(Number).sort(function(a,b){ return a-b; }), i = mk.indexOf(n), prev = mk[i-1], next = mk[i+1];
+  frame("Map "+n,"estudiar",true, bMapBlock(k, mp)+
+    '<button class="btn btn-main btn-block" data-go="libro-'+k+'-'+mp.t+'-'+mp.c+'">Read the explanation</button>'+
+    '<div class="row-btns">'+(prev?'<button class="btn btn-line" data-go="libro-'+k+'-mapa-'+prev+'">← Map '+prev+'</button>':'')+(next?'<button class="btn btn-line" data-go="libro-'+k+'-mapa-'+next+'">Map '+next+' →</button>':'')+'</div>');
+}
+/* esquemas paso a paso: Sí / No hasta llegar a la conducta */
+function treeAnswer(b){
+  var tq = b.closest(".tq"), tree = b.closest(".tree"), k = b.getAttribute("data-ans");
+  tq.querySelectorAll("[data-ans]").forEach(function(x){ x.disabled = true; if(x===b) x.classList.add("on"); });
+  tq.querySelector('.ta[data-k="'+k+'"]').hidden = false;
+  var nx = tq.nextElementSibling;
+  if(b.getAttribute("data-next")==="1" && nx && nx.classList.contains("tq")){ nx.hidden = false; nx.scrollIntoView({behavior:"smooth", block:"nearest"}); }
+  else tree.querySelector(".tree-end").hidden = false;
+}
+function treeReset(tree){
+  tree.classList.remove("all");
+  tree.querySelectorAll(".tq").forEach(function(q, i){ q.hidden = i > 0; });
+  tree.querySelectorAll(".ta").forEach(function(a){ a.hidden = true; });
+  tree.querySelectorAll("[data-ans]").forEach(function(x){ x.disabled = false; x.classList.remove("on"); });
+  tree.querySelector(".tree-end").hidden = true;
+}
+function treeAll(tree){
+  tree.classList.add("all");
+  tree.querySelectorAll(".tq, .ta").forEach(function(x){ x.hidden = false; });
+  tree.querySelector(".tree-end").hidden = false;
+}
+
+/* ---------- Mis compras ---------- */
+function compras(){
+  var html = '<section><p class="eyebrow">Your library</p><h2 style="font-size:1.5rem;margin-top:4px">My purchases</h2><p class="legal" style="margin-top:6px">Everything you’ve added, in one place. Tap to open it or download the PDFs.</p></section>';
+  if(!OWNED.length) html += '<div class="panel"><p style="margin:0">You haven’t added anything yet. When you buy another Bible, your purchase email includes a link that adds it here.</p></div>';
+  OWNED.forEach(function(x){
+    html += '<article class="prod"><div class="cover'+(x.img?' has-img':'')+'">'+(x.img?'<img src="'+esc(x.img)+'" alt="">':'<span>'+esc(x.n)+'</span><span style="opacity:.75">'+IC.book.replace('<svg ','<svg width="22" height="22" ')+'</span>')+'</div>'+
+      '<div><span class="chip">Already yours ✓</span><h3 style="margin-top:6px">'+esc(x.n)+'</h3><p>As a PDF, to read on your phone or print.</p>'+
+      (LIBROS[x.k] && x.w ? '<a class="btn btn-main" data-go="libro-'+x.k+'">Open in the App</a><a class="btn btn-line" href="'+esc(x.url)+'" target="_blank" rel="noopener">Download the PDFs</a>'
+                          : '<a class="btn btn-main" href="'+esc(x.url)+'" target="_blank" rel="noopener">Open my PDFs</a>')+'</div></article>';
+  });
+  html += '<form class="panel" id="cpForm"><label for="cpIn"><strong>Bought something and it’s not showing up?</strong><br><span class="legal">Paste the code or the “Open in your App” link from your purchase email.</span></label>'+
+    '<input type="text" id="cpIn" autocapitalize="characters" spellcheck="false" autocomplete="off" placeholder="Code or link from your email">'+
+    '<p class="legal" id="cpErr" hidden style="color:#b3261e;margin:0"></p><button class="btn btn-soft" type="submit">Add to My purchases</button></form>'+
+    '<button class="btn btn-line btn-block" data-go="sumar">See more Bibles to add</button>';
+  frame("My purchases","inicio",true,html);
+  document.getElementById("cpForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var v = document.getElementById("cpIn").value, er = document.getElementById("cpErr");
+    claim(v).then(function(ok){
+      if(!ok){ er.textContent = "That code isn’t right. Check your purchase email, or write to us and we’ll help."; er.hidden = false; return; }
+      refreshOwned().then(compras);
+    }, function(){ er.textContent = "Your browser couldn’t check the code. Open the app in an up-to-date version of Chrome or Safari."; er.hidden = false; });
+  });
+}
+
+/* ---------- Preguntas ---------- */
+var QUIZ = [
+  {q:"You pinch a pelvic limb toe and the dog withdraws the limb. Does that prove it feels pain?", o:["Yes, if it withdraws quickly","No: withdrawing the limb is a reflex and doesn’t go through the brain","Yes, if it withdraws both limbs"], a:1, e:"The response that counts is conscious: it turns its head, vocalizes or tries to bite. If it only withdraws the limb, that’s the withdrawal (flexor) reflex.", m:7},
+  {q:"Medium-size dog with L4–S3 signs. Which vertebrae do you look at on the rads?", o:["L6–L7","L3–L5","T11–T13"], a:1, e:"The spinal cord is shorter than the spine: in most dogs, segments L4–S3 sit within vertebrae L3–L5. It’s a rule of thumb: it varies with the dog’s size.", m:1},
+  {q:"Normal thoracic limbs. Pelvic limbs with proprioceptive deficits and increased reflexes. Where’s the lesion?", o:["C6–T2","T3–L3","L4–S3"], a:1, e:"Normal thoracic limbs + UMN pelvic limbs = T3–L3, between the two intumescences.", m:19},
+  {q:"Flaccid thoracic limbs with reduced reflexes. UMN pelvic limbs. Which region?", o:["C1–C5","C6–T2","Diffuse neuromuscular"], a:1, e:"The thoracic limbs show LMN signs because the lesion is in their intumescence (C6–T2); the pelvic limbs, caudal to the lesion, show UMN signs.", m:19},
+  {q:"When something compresses the spinal cord, which function is lost last?", o:["Proprioception","Voluntary movement","Deep pain perception"], a:2, e:"Order: proprioception → voluntary movement → superficial pain perception → deep pain perception. That’s why deep pain perception carries the most weight for prognosis.", m:3},
+  {q:"HBC dog: thoracic limbs rigid and extended forward, with normal proprioception and reflexes. Pelvic limbs paralyzed. What is it?", o:["A C1–C5 cervical lesion","Schiff-Sherrington: an acute, severe T3–L3 lesion","A brachial plexus injury"], a:1, e:"It isn’t cervical. It points to a severe lesion, but on its own it doesn’t determine prognosis: deep pain perception does.", m:23},
+  {q:"The rads show a narrowed intervertebral disc space. Does that confirm a disc herniation?", o:["Yes","No: it suggests one, but radiographs don’t show the spinal cord or the disc","Only if it’s a chondrodystrophic breed"], a:1, e:"To confirm a disc herniation, order an MRI or CT.", m:24},
+  {q:"When can you combine a corticosteroid with an NSAID?", o:["Never","Only on the first day","Only if the pain is very severe"], a:0, e:"Never a corticosteroid with an NSAID, or two NSAIDs together. And the ACVIM consensus doesn’t recommend routine corticosteroids for acute thoracolumbar disc herniation.", m:27},
+  {q:"At what point in the exam do you palpate the spine?", o:["At the beginning","In the middle","At the end"], a:2, e:"If you palpate it first, the pain makes the animal tense up, and that alters the reflexes.", m:16},
+  {q:"Same pelvic limb: increased patellar and reduced flexor. Where do you localize it?", o:["T3–L3","L6–S1 (pseudohyperreflexia)","C1–C5"], a:1, e:"The flexor muscles that dampen the kick aren’t working: the patellar looks exaggerated, but the lesion is in the sciatic nerve.", m:11},
+  {q:"Large, firm bladder that’s hard to express. Normal perineal reflex and anal tone. What kind of bladder is it?", o:["UMN bladder","LMN bladder","Normal"], a:0, e:"In a UMN bladder the sphincter stays tightly closed: don’t force manual expression; use a urinary catheter instead.", m:15},
+  {q:"A cat suddenly can’t walk on her hind legs, is crying out and won’t let you touch her. What do you check first?", o:["The patellar reflex","The femoral pulse and limb temperature","The lumbar spine"], a:1, e:"Cold pelvic limbs, pale paw pads and no femoral pulse: aortic thromboembolism. It isn’t a spinal problem.", m:41},
+  {q:"Grade 2 thoracolumbar disc herniation on medical management. How long is strict rest?", o:["One week","At least 4 weeks","Until it stops hurting"], a:1, e:"That’s the ACVIM consensus recommendation: crate or small space and short leash walks.", m:27},
+  {q:"No biceps or triceps reflex. What does that mean?", o:["LMN thoracic limbs","A C6–T2 lesion","On its own, nothing: they’re hard to elicit even in healthy dogs"], a:2, e:"Go by the thoracic limb withdrawal (flexor) reflex, with the extensor carpi radialis as support.", m:9},
+  {q:"A Lab yelped while playing. Asymmetric deficits that haven’t progressed after 24 h, and it’s no longer painful. What do you suspect?", o:["Type I disc herniation","Fibrocartilaginous embolism","Degenerative myelopathy"], a:1, e:"Peracute, non-progressive, non-painful and asymmetric. It’s confirmed with MRI; most dogs recover with supportive care and physical rehabilitation.", m:34}
+];
+var Q = null;
+function shuffle(a){ a = a.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+function quiz(){ Q = {order:shuffle(QUIZ.map(function(_,i){return i;})), i:0, ok:0}; quizStep(); }
+function quizStep(){
+  if(Q.i >= Q.order.length) return quizEnd();
+  var it = QUIZ[Q.order[Q.i]];
+  frame("Test yourself","inicio",true,
+    '<div class="quiz-card"><div class="qmeta"><span>Question '+(Q.i+1)+' of '+Q.order.length+'</span><span>Correct: '+Q.ok+'</span></div>'+
+    '<h2 class="q-h">'+esc(it.q)+'</h2>'+
+    '<div class="opts">'+it.o.map(function(t,k){ return '<button class="ans" data-a="'+k+'"><b>'+"ABC"[k]+'</b><span>'+esc(t)+'</span></button>'; }).join("")+'</div>'+
+    '<div id="exp"></div></div>');
+  view.querySelectorAll(".ans").forEach(function(b){ b.addEventListener("click", function(){
+    var k = +b.getAttribute("data-a"), right = k===it.a; if(right) Q.ok++;
+    view.querySelectorAll(".ans").forEach(function(x){ x.disabled = true; var kk=+x.getAttribute("data-a"); if(kk===it.a) x.classList.add("ok"); else if(kk===k) x.classList.add("no"); });
+    document.getElementById("exp").innerHTML = '<div class="explain"><strong>'+(right?"Nice!":"The answer is "+"ABC"[it.a]+".")+'</strong><p>'+esc(it.e)+'</p></div>'+
+      '<div class="row-btns" style="margin-top:12px"><button class="btn btn-main" id="nextQ">'+(Q.i+1<Q.order.length?"Next question":"See my result")+'</button><button class="btn btn-line" data-go="mapa-'+it.m+'">See Map '+it.m+'</button></div>';
+    document.getElementById("nextQ").addEventListener("click", function(){ Q.i++; quizStep(); });
+    document.getElementById("exp").scrollIntoView({behavior:"smooth", block:"nearest"});
+  }); });
+}
+function quizEnd(){
+  var best = +(sget("bn_best")||0); if(Q.ok > best) sset("bn_best", String(Q.ok));
+  var msg = Q.ok >= 13 ? "You’ve got neuro down. Review the maps for the ones you missed." : Q.ok >= 9 ? "You’re on the right track. The ones you missed tell you which module to review." : "Start with Part 1: once you have those basics, the rest falls into place.";
+  var cfgP = PRODS[region()] || {}, gano = Q.ok >= 12 && cfgP.premio;
+  if(gano) sset("bn_premio", "1");
+  var extra = gano ? premioCard(cfgP) : (cfgP.premio ? '<p class="legal" style="text-align:center">Score 12 or more to win the 3-Bible Pack at a prize price. Try again!</p>' : '');
+  frame("Your result","inicio",true,'<div class="quiz-card" style="text-align:center"><p class="eyebrow">Your result</p><div class="score">'+Q.ok+' / '+Q.order.length+'</div><p style="margin:0">'+msg+'</p></div>'+extra+
+    '<div class="row-btns"><button class="btn btn-main" id="redo">Try again</button><button class="btn btn-soft" data-go="estudiar">Go study</button></div>');
+  document.getElementById("redo").addEventListener("click", quiz);
+}
+
+/* ---------- arranque ---------- */
+/* link de entrega que entra directo: …netlify.app/#entrar-CODIGO */
+var auto = (location.hash||"").match(/^#entrar-([A-Za-z0-9]+)$/);
+var buy = (location.hash||"").match(/^#compra-([A-Za-z0-9]+)$/);
+if(buy){
+  /* se guarda aunque todavía no haya entrado: al poner su código ya la ve en Mis compras */
+  var after = function(){
+    try{ history.replaceState(null, "", location.pathname + "#compras"); }catch(e){}
+    if(HASHES[sget("bn_ok")]) openApp(); else document.getElementById("code").focus();
+  };
+  claim(buy[1]).then(after, after);
+} else if(auto){
+  sha(auto[1].toUpperCase()).then(function(h){
+    if(HASHES[h]) sset("bn_ok", h);
+    try{ history.replaceState(null, "", location.pathname + "#inicio"); }catch(e){ location.hash = "inicio"; }
+    if(HASHES[sget("bn_ok")]) openApp(); else document.getElementById("code").focus();
+  }, function(){ document.getElementById("code").focus(); });
+} else if(HASHES[sget("bn_ok")]) openApp(); else document.getElementById("code").focus();
+if("serviceWorker" in navigator && /^https:/.test(location.protocol) && !/claude\.ai|claudeusercontent/.test(location.hostname)){
+  try{ navigator.serviceWorker.register("sw.js").catch(function(){}); }catch(e){}
+}
+})();
+</script>
+
+</body>
+</html>

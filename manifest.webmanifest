@@ -1,0 +1,1 @@
+{"name": "The Veterinary Neurology Bible", "short_name": "Neuro Bible", "start_url": "./", "display": "standalone", "background_color": "#F2F3FA", "theme_color": "#3539AE", "lang": "en", "icons": [{"src": "icono-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}]}
